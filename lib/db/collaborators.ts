@@ -154,25 +154,34 @@ export async function grantToolToCollaborators(
   await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT set_config('app.current_tenant_id', ${ctx.tenantId}, true)`;
     for (const collaborator of collaborators) {
-      const existing = await tx.toolGrant.findFirst({
+      // A unique constraint é (tenantId, userId, toolKey): após revogação a
+      // linha permanece inativa. Reativar evita violar a constraint ao criar.
+      const existing = (await tx.toolGrant.findFirst({
         where: {
           ...tenantScopedWhere(ctx),
           userId: collaborator.id,
           toolKey,
         },
-        select: { id: true },
-      });
-      if (existing) continue;
-      await tx.toolGrant.create({
-        data: tenantScopedData(ctx, {
-          id: randomUUID(),
-          userId: collaborator.id,
-          toolKey,
-          active: true,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        }),
-      });
+        select: { id: true, active: true },
+      })) as { id?: unknown; active?: unknown } | null;
+      if (existing?.active === true) continue;
+      if (typeof existing?.id === "string") {
+        await tx.toolGrant.update({
+          where: { ...tenantScopedWhere(ctx), id: existing.id },
+          data: { active: true, updatedAt: new Date() },
+        });
+      } else {
+        await tx.toolGrant.create({
+          data: tenantScopedData(ctx, {
+            id: randomUUID(),
+            userId: collaborator.id,
+            toolKey,
+            active: true,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          }),
+        });
+      }
       grants += 1;
     }
   });

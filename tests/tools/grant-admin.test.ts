@@ -46,11 +46,16 @@ describe("F5.1 — concessão e revogação tenant-scoped", () => {
       findFirst: async (args: unknown) => {
         calls.push({ kind: "toolGrant.findFirst", args });
         existing += 1;
-        return existing === 1 ? { id: "existing" } : null;
+        return existing === 1 ? { id: "existing", active: true } : null;
       },
     };
 
     await expect(grantToolToCollaborators(client, ctx, "MGH")).resolves.toBe(1);
+    const lookup = calls.find((call) => call.kind === "toolGrant.findFirst");
+    expect(lookup?.args).toMatchObject({
+      where: { ...tenantScopedWhere(ctx), userId: "aaa", toolKey: "MGH" },
+    });
+    expect(lookup?.args).not.toMatchObject({ where: { active: true } });
     const creates = calls.filter((call) => call.kind === "toolGrant.create");
     expect(creates).toHaveLength(1);
     const data = creates[0]?.args as { data: Record<string, unknown> };
@@ -78,5 +83,29 @@ describe("F5.1 — concessão e revogação tenant-scoped", () => {
       },
       data: { active: false, updatedAt: expect.any(Date) },
     });
+  });
+
+  it("reconcede MGH reativando grant inativo sem violar unique constraint", async () => {
+    const { client, calls } = memberClient();
+    const surface = client as unknown as Record<string, unknown>;
+    surface.toolGrant = {
+      ...(surface.toolGrant as object),
+      findFirst: async (args: unknown) => {
+        calls.push({ kind: "toolGrant.findFirst", args });
+        return { id: "inactive-grant", active: false };
+      },
+    };
+
+    await expect(grantToolToCollaborators(client, ctx, "MGH")).resolves.toBe(2);
+    const creates = calls.filter((call) => call.kind === "toolGrant.create");
+    expect(creates).toHaveLength(0);
+    const updates = calls.filter((call) => call.kind === "toolGrant.update");
+    expect(updates).toHaveLength(2);
+    for (const update of updates) {
+      expect(update.args).toMatchObject({
+        where: { ...tenantScopedWhere(ctx), id: "inactive-grant" },
+        data: { active: true, updatedAt: expect.any(Date) },
+      });
+    }
   });
 });
