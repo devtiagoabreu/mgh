@@ -4,7 +4,7 @@ description: Apontamento estimado de esforço por feature da Fase A, derivado do
 source: git log --numstat; docs/historico.md
 version: 0.1
 status: DERIVED_ESTIMATE
-verified: 2026-11-26
+verified: 2026-11-29
 classification: CONFIDENTIAL - METHODOLOGY IP
 canonical: false
 derived_from:
@@ -82,15 +82,20 @@ Ela é uma convenção deste documento, não uma regra da metodologia MGH™.
 | Ambiente local operacional e registro documental do push | commit documental neste ciclo | 0 + 75 | ≈ 30 min |
 | F1 — preferência de aparência no `User`, com cookie-espelho validado | `43adab5` | 329 + 98 | ≈ 7 h 15 min |
 | F2 — tokens do MGH Design System v1.0 traduzidos para CSS | `0a030c4` | 436 + 267 | ≈ 10 h 30 min |
-| F5.1 — profissionais, grants por instrumento e troca obrigatória de senha | (nesta rodada) | 357 + 0 | ≈ 8 h |
+| F5.1 — profissionais, grants por instrumento e troca obrigatória de senha | `db17b6b` + `d1b5c8b` + `03fb62e` | 1.624 + 0 | ≈ 32 h 30 min |
+| Registro documental da F5.1 | `6aa0638` | 0 + 508 | ≈ 3 h 25 min |
+| Correção da reconcessão de grant e teste de regressão | commit neste ciclo | 53 + 0 | ≈ 1 h 5 min |
+| E2E F5.1, privilégios de runtime e registros operacionais | commit documental neste ciclo | 0 + 324 | ≈ 2 h 10 min |
 | Registro documental da F2 | commit documental neste ciclo | 0 + 91 | ≈ 35 min |
 | Correção do `CONTINUAR` antes da hidratação | commit neste ciclo | 35 + 65 | ≈ 1 h |
 | F3 — seletor de aparência, Perfil e DS no tema escuro | commit neste ciclo | 340 + 120 | ≈ 7 h 30 min |
 | F4 — casca SaaS `/app`, navegação e instrumento em `/app/mgh` | commit neste ciclo | 309 + 90 | ≈ 7 h |
 | F4.1 — dashboard operacional, KPIs reais e nav ocultável | commit neste ciclo | 971 + 107 | ≈ 21 h |
 
-**Total estimado das features publicadas:** ≈ 321 h 20 min.
-O total é a soma das estimativas acima; não é tempo medido.
+**Total estimado das features publicadas:** ≈ 352 h 30 min.
+O total foi revisado neste ciclo: a estimativa anterior da F5.1 estava
+subestimada e o registro documental `6aa0638` ainda não estava somado. Ele é a
+soma das estimativas acima; não é tempo medido.
 
 ---
 
@@ -131,6 +136,22 @@ execução do DAL do dashboard) consumiu ≈ 3–4 h de esforço estimado, inclu
 diagnóstico e evidências fora do repositório. Nenhuma senha foi versionada.
 Deploy e sincronização do fork na Vercel ficam com o usuário; o agente faz push
 somente em `origin` (`devtiagoabreu/mgh`).
+
+A Fase 0 foi fechada em 29/11/2026. O E2E limpo da F5.1 passou com 31/31
+asserções em `http://localhost:3000`, usando cookie de teste mintado para
+`MENTOR_OWNER` sem ler nem rotacionar a senha do owner. Dois defeitos foram
+corrigidos: a reconcessão voltou a reativar a linha inativa de `tool_grants`
+em vez de violar a constraint única, e a role de runtime `mgh_app` no Neon
+recebeu os privilégios mínimos de leitura/escrita que o fluxo exige. A
+validação no Neon confirmou `NOBYPASSRLS`, isolamento sem tenant, RLS `FORCE` e
+`INSERT`/`UPDATE` tenant-scoped revertidos com `ROLLBACK`. O colaborador
+sintético foi removido dos dois bancos; cookie e scripts temporários ficaram
+fora do repositório. A auditoria final reexecutou `prisma:validate`,
+`prisma:generate`, `typecheck`, `lint`, `npm test` (24 arquivos / 116 testes),
+`build`, auditoria de dependências (`found 0 vulnerabilities`) e
+`git diff --check`. `docs/evidencias/f5-1.md` passou a `VALIDATED`. Commit e
+push autorizados neste ciclo (≈ 1 h 5 min de código e ≈ 2 h 10 min de
+documentação/evidência, estimativas).
 
 Evidências já produzidas nas frentes F0/F0.1, F1 e F2: `typecheck`, `lint`,
 `test` (14 arquivos / 75 testes), `build`, `prisma:validate`, `audit` (0

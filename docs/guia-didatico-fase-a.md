@@ -6,7 +6,7 @@ developer: Tiago de Abreu
 source: docs/historico.md
 version: 0.1
 status: DERIVED_EXPLANATORY
-verified: 2026-11-26
+verified: 2026-11-29
 classification: CONFIDENTIAL
 canonical: false
 derived_from:
@@ -31,6 +31,7 @@ derived_from:
 > (Mentoria para Gestores) e criador do GTalk.
 >
 > Data de referência: **26 de novembro de 2026**.
+> Atualização operacional: **29 de novembro de 2026**.
 
 ---
 
@@ -175,12 +176,16 @@ antes de participante real · `G7` restore testado e RPO/RTO decididos.
 | `3009899` | branch | Evidência final de integração |
 | `36d8778` | `main` | F0: Auth.js com Credentials e sessão tenant-scoped |
 | `6001748` | `main` | Registro documental de F0, remoção do legado e PostgreSQL local |
+| `d1b5c8b` | `main` | F5.1: troca obrigatória de senha no primeiro acesso |
+| `03fb62e` | `main` | F5.1: cadastro de profissionais e grants condicionais |
+| `6aa0638` | `main` | F5.1: plano, evidência e registros operacionais |
 
 **Situação do Git hoje:** a Fase A vive somente em `main`. As branches
 `feature/mgh-phase-a-foundation` e `docs/002-contexto-canonico` foram
 removidas após merge; nenhum commit foi perdido. **Nenhum PR foi aberto.**
-Os dois commits da frente F0 foram publicados em `main` com push autorizado
-pelo usuário; o registro documental deste ciclo acompanha o mesmo push.
+As frentes F0 e F5.1 foram publicadas em `main` com push autorizado pelo
+usuário. Neste ciclo, a correção da reconcessão de grant e o registro da
+evidência foram comitados em features separadas e publicados em `origin`.
 Commits continuam sendo feitos por feature — nunca numa alteração única
 gigante. Todo commit ou push é precedido pela atualização dos quatro
 documentos operacionais (regra §3.7 do histórico).
@@ -206,6 +211,10 @@ cobrar nem para provar trabalho.
   autorizados.
 - Ambiente local operacional e registro documental deste ciclo: ≈ 30 min
   estimados.
+- F5.1 (schema, cadastro de profissionais, grants e troca de senha):
+  ≈ 32 h 30 min de código e ≈ 3 h 25 min de registro documental, estimados.
+- Fechamento da Fase 0 (reconcessão, privilégios de runtime, E2E e evidência):
+  ≈ 1 h 5 min de código e ≈ 2 h 10 min de documentação, estimados.
 - Features futuras: faixas macro (P3, P4, P7, pendências legais e de
   recuperação) no próprio documento.
 
@@ -269,6 +278,26 @@ estante, sem pintar a parede. A chave para ligar será um rótulo chamado
 de hoje continuam funcionando do mesmo jeito. Nada disso mexe no
 instrumento, na pontuação nem no banco do Neon.
 
+A frente F5.1 entregou o cadastro de profissionais e a concessão de
+instrumentos. O mentor dono do workspace é o único que pode dar ou tirar o
+acesso ao MGH; sem esse acesso, o cartão e o link somem e a página do
+instrumento é bloqueada no servidor. Todo profissional é participante dos
+instrumentos que recebe — o MGH é um entre vários. A senha provisória aparece
+uma única vez e precisa ser trocada no primeiro acesso; depois da troca a
+sessão é encerrada e a pessoa entra com a senha nova. Isso não libera
+participante real, não salva resposta e não calcula nota.
+
+Dois problemas apareceram no caminho e foram corrigidos. O primeiro: ao
+conceder de novo um acesso que tinha sido tirado, o sistema tentava criar uma
+linha duplicada; agora ele reativa a linha existente. O segundo: no Neon, a
+conta usada pela aplicação não tinha permissão para escrever nos controles de
+acesso; recebeu só o necessário para consultar, criar e atualizar, sem
+permissão para apagar. O E2E limpo do zero passou com 31 verificações, e o
+Neon foi conferido com a conta sem privilégio de ignorar isolamento: sem
+workspace selecionado a consulta não devolve nada; com o workspace sintético
+devolve apenas o esperado. Nada disso mudou texto canônico, regra de score ou
+gate.
+
 Os testes automáticos cobrem configuração, autorização, dados/banco, motor
 de score, instrumento canônico, login e resolução da credencial. Os 9 casos de ouro
 do motor cobrem,
@@ -296,8 +325,8 @@ real e crítica visual humana.
 | `OPEN-TEN-001` | Mentor ver respostas individuais: decisão pendente. Default é somente agregados | MGH + Legal |
 | `OPEN-TECH-006` | RPO/RTO (quanto tempo podemos ficar fora e quanto dado perdemos) e restore testado pendentes | Tecnologia |
 | `SPECIFICATION CONFLICT` | Duas versões do desfecho de Gate Review: `REPEAT_WAVE` e `REPEAT_O0_WAVE`. As duas ficam registradas; nenhuma virou regra | MGH |
-| RLS em banco real | A migration da Fase A já foi aplicada no Neon do branch local. Falta validação runtime com seed sintético de dois tenants e branches `qa/*`/`preview/*` | Tecnologia |
-| F0 publicada | O login já funciona em banco e navegador, mas o usuário pediu para esperar antes de commit e push | Usuário |
+| RLS em banco real | Validação runtime feita no Neon com role sem `BYPASSRLS` e um tenant sintético; faltam dois tenants e branches `qa/*`/`preview/*` | Tecnologia |
+| F5.1 publicada | Cadastro, grants, troca de senha e correções estão em `main`; participantes reais seguem bloqueados | Usuário |
 | Acessibilidade renderizada | axe/Lighthouse, 200/400%, forced colors, 1280×800 e 390×844 já foram auditados. Faltam leitor de tela real e crítica visual humana | Design/Acessibilidade |
 
 **Consequência direta:** piloto com participantes reais está **bloqueado**.
@@ -453,6 +482,8 @@ compatibilidade percentual, `job fit`, `hiring` e `promotion`.
 | **RLS** | "Segurança por linha": o banco esconde linhas de outros espaços mesmo se alguém tentar ler |
 | **RLS `FORCE`** | Vale até para o dono do banco — ninguém escapa da regra por padrão |
 | **DAL** | O "porteiro" do banco: todo acesso passa por ele com o tenant correto |
+| **Grant de instrumento** | A permissão dada pelo mentor para uma pessoa usar um instrumento no workspace |
+| **Role de runtime** | A conta que a aplicação usa no banco; ela não pode ter o privilégio que ignora RLS |
 | **JWT / claim** | Um crachá digital verificado que diz quem é a pessoa e de qual espaço ela é |
 | **Falha fechada** | Se o crachá estiver ausente, o acesso é negado — nunca liberado por padrão |
 | **Seed sintético** | Dados de teste inventados, com `SYNTHETIC_` e placeholders. Nunca dado real |

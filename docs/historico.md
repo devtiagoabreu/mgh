@@ -4,7 +4,7 @@ description: Histórico operacional canônico do projeto MGH — decisões, exec
 source: docs/002/context.md
 version: 0.1
 status: ACTIVE
-verified: 2026-11-27
+verified: 2026-11-29
 classification: CONFIDENTIAL - METHODOLOGY IP
 canonical: false
 derived_from:
@@ -1409,25 +1409,84 @@ resposta nem cálculo de D/I/S/C.
 Estado neste ponto: Fase 0 do plano em execução (documentação), sem código,
 migration, banco ou remoto alterado por esta frente. A regra §3.6 continua
 vigente.
-### 2026-11-27 ? F5.1: profissionais, grants por instrumento e troca obrigat?ria de senha (parcial)
+### 2026-11-27 — F5.1: profissionais, grants por instrumento e troca obrigatória de senha (parcial)
 
-O usu?rio aprovou `docs/plano-colaboradores-e-grants.md` (`APROVADO ? EM EXECU??O`) e autorizou commit/push ap?s conclus?o. Regra operacional registrada nesta sess?o: **toda opera??o de banco deve ser aplicada nos dois bancos** ? PostgreSQL local (`.env.local`) e Neon (`.env`) ? com `DIRECT_URL`/`DATABASE_URL` injetadas apenas no processo, sem exibir segredos.
+O usuário aprovou `docs/plano-colaboradores-e-grants.md` (`APROVADO — EM EXECUÇÃO`) e autorizou commit/push após conclusão. Regra operacional registrada nesta sessão: **toda operação de banco deve ser aplicada nos dois bancos** — PostgreSQL local (`.env.local`) e Neon (`.env`) — com `DIRECT_URL`/`DATABASE_URL` injetadas apenas no processo, sem exibir segredos.
 
-Distin??o de produto confirmada: o **SaaS multitenant** ? o produto; o **MGH** ? um motor/instrumento com dados can?nicos que roda dentro do SaaS. Todo colaborador ? participante dos instrumentos concedidos pelo `MENTOR_OWNER`; na Fase A, participantes reais, persist?ncia de resposta e score permanecem bloqueados. `ITEM_BANK_PUBLISHABLE`, `BANK-0.2` (DRAFT), `MGH_ALLOW_REAL_PARTICIPANTS` e regras de score permanecem inalterados.
+Distinção de produto confirmada: o **SaaS multitenant** é o produto; o **MGH** é um motor/instrumento com dados canônicos que roda dentro do SaaS. Todo colaborador é participante dos instrumentos concedidos pelo `MENTOR_OWNER`; na Fase A, participantes reais, persistência de resposta e score permanecem bloqueados. `ITEM_BANK_PUBLISHABLE`, `BANK-0.2` (DRAFT), `MGH_ALLOW_REAL_PARTICIPANTS` e regras de score permanecem inalterados.
 
-Implementa??o F5.1:
+Implementação F5.1:
 
-- Cat?logo inicial allowlist somente `MGH` (`lib/tools/catalog.ts`).
+- Catálogo inicial allowlist somente `MGH` (`lib/tools/catalog.ts`).
 - Schema: `ToolGrant` tenant-scoped com RLS `FORCE`/policies; `AuthCredential.mustChangePassword`.
-- Migration `20261127190000_f5_1_tool_grants` aplicada nos **dois bancos**: local j? estava atualizado; Neon recebeu `prisma migrate deploy` nesta sess?o e ficou `Database schema is up to date!` (6/6).
-- DAL tenant-scoped para grants/colaboradores; cria??o de colaborador em transa??o tenant (User/Membership/Grant) e credencial global depois, hash scrypt; senha tempor?ria gerada no servidor e exibida uma ?nica vez na action.
-- Auth: `mustChangePassword` propagado em identidade/JWT/sess?o; `/trocar-senha`; bloqueio total de `/app*` at? troca; troca valida senha atual, grava novo hash e executa `signOut`.
-- UI/autoriza??o: `/app/profissionais` somente `MENTOR_OWNER`; navega??o/card MGH condicionais a grant ativo; `/app/mgh` protegido por `requireToolAccess("MGH")`; `MENTEE` sem acesso administrativo.
-- Corre??o de bug RLS-read: `hasToolGrant`/`listGrantedToolKeys`, `listCollaborators`, `listToolGrants`/`findToolGrant` passaram a usar transa??o com `set_config('app.current_tenant_id', ..., true)`. O sintoma observado antes da corre??o foi grant n?o reconhecido em `/app/profissionais` ap?s cria??o.
+- Migration `20261127190000_f5_1_tool_grants` aplicada nos **dois bancos**: local já estava atualizado; Neon recebeu `prisma migrate deploy` nesta sessão e ficou `Database schema is up to date!` (6/6).
+- DAL tenant-scoped para grants/colaboradores; criação de colaborador em transação tenant (User/Membership/Grant) e credencial global depois, hash scrypt; senha temporária gerada no servidor e exibida uma única vez na action.
+- Auth: `mustChangePassword` propagado em identidade/JWT/sessão; `/trocar-senha`; bloqueio total de `/app*` até troca; troca valida senha atual, grava novo hash e executa `signOut`.
+- UI/autorização: `/app/profissionais` somente `MENTOR_OWNER`; navegação/card MGH condicionais a grant ativo; `/app/mgh` protegido por `requireToolAccess("MGH")`; `MENTEE` sem acesso administrativo.
+- Correção de bug RLS-read: `hasToolGrant`/`listGrantedToolKeys`, `listCollaborators`, `listToolGrants`/`findToolGrant` passaram a usar transação com `set_config('app.current_tenant_id', ..., true)`. O sintoma observado antes da correção foi grant não reconhecido em `/app/profissionais` após criação.
 
-A??o autorizada pelo usu?rio no Neon (m?nima): rota??o da senha do owner `devtiagoabreu@gmail.com` como hash scrypt (`ROWCOUNT=1`, atualiza??o de `password_hash` e `updatedAt`; `must_change_password` n?o existia no Neon antes da migration F5.1). Nenhum valor de senha, hash, token ou URL foi registrado.
+Ação autorizada pelo usuário no Neon (mínima): rotação da senha do owner `devtiagoabreu@gmail.com` como hash scrypt (`ROWCOUNT=1`, atualização de `password_hash` e `updatedAt`; `must_change_password` não existia no Neon antes da migration F5.1). Nenhum valor de senha, hash, token ou URL foi registrado.
 
-Verifica??o automatizada reexecutada ap?s corre??es: `prisma:validate`, `prisma:generate`, `typecheck`, `lint`, `npm test` (24 arquivos, 115 testes), `build`, `npm audit --audit-level=high` (`found 0 vulnerabilities`), `git diff --check` ? todos limpos.
+Verificação automatizada reexecutada após correções: `prisma:validate`, `prisma:generate`, `typecheck`, `lint`, `npm test` (24 arquivos, 115 testes), `build`, `npm audit --audit-level=high` (`found 0 vulnerabilities`), `git diff --check` — todos limpos.
 
-**Estado parcial:** E2E limpo do zero p?s-fix RLS-read n?o foi conclu?do nesta sess?o; evid?ncia registrada em `docs/evidencias/f5-1.md` com status `PARTIAL`. O veredito P6 permanece `rework ? escopo incompleto`. Nenhum participante real foi liberado. A regra ?3.6 continua vigente.
+**Estado parcial:** E2E limpo do zero pós-fix RLS-read não foi concluído nesta sessão; evidência registrada em `docs/evidencias/f5-1.md` com status `PARTIAL`. O veredito P6 permanece `rework — escopo incompleto`. Nenhum participante real foi liberado. A regra §3.6 continua vigente.
+
+Correção de encoding aplicada em 29/11/2026: caracteres corrompidos (`?` e sequências de controle) restaurados para o texto acima; nenhum fato, decisão ou valor alterado.
+
+### 2026-11-29 — Fase 0 concluída: E2E limpo da F5.1 e validação de runtime no Neon
+
+O usuário escolheu `Cookie de teste mintado (Recomendado)` para a sessão de
+`MENTOR_OWNER`, sem ler nem rotacionar a senha do owner. A frente foi
+concluída com sucesso; o usuário autorizou commit e push nesta rodada, cujos
+hashes ficam no `git log`.
+
+Correções de encoding: `docs/historico.md` (bloco F5.1) e
+`docs/evidencias/f5-1.md` (sequências de controle) foram restaurados em
+29/11/2026, sem alterar fato, decisão ou valor.
+
+**Defeito 1 — reconcessão após revogação.** O E2E revelou que
+`grantToolToCollaborators` buscava somente grants ativos; após `revoke`, a
+linha inativa permanecia e o `create` violava
+`@@unique([tenantId, userId, toolKey])`. Corrigido para buscar sem filtrar
+`active` e reativar a linha existente via `update`. Teste de regressão em
+`tests/tools/grant-admin.test.ts` (agora 3 testes, um deles cobrindo a
+reativação sem `create`).
+
+**Defeito 2 — privilégios da role de runtime no Neon.** `mgh_app`
+(`NOBYPASSRLS`) tinha apenas `SELECT` em `auth_credentials` e nenhum privilégio
+em `tool_grants`; cadastro e grant/revoke falhariam em produção. Concedidos,
+via `DIRECT_URL` injetada apenas no processo: `SELECT, INSERT, UPDATE` em
+`tool_grants` e `INSERT, UPDATE` em `auth_credentials`. Sem `DELETE`: revogação
+é lógica (`active=false`). O role local é `mgh_local` (owner,
+`rolbypassrls=false`) e já atendia ao fluxo; não há role `mgh_app` no local e
+nenhum role foi criado.
+
+E2E limpo do zero via CDP em `http://localhost:3000`, com colaborador sintético
+`e2e-f5-1-20261129@example.test`: **31/31 asserções PASS**, cobrindo cadastro,
+senha temporária exibida uma única vez, grant/revoke, troca obrigatória com
+`signOut`, login com nova senha, card e link condicionais, bloqueio servidor de
+`/app/mgh` sem grant, `MENTEE` sem acesso administrativo e reconcessão. O
+colaborador foi removido do local e verificado ausente no Neon.
+
+Validação de runtime no Neon com `mgh_app`: sem `app.current_tenant_id`,
+`tenants` = 0; com tenant verificado, `1 / 3 / 3 / 0`; `INSERT` e `UPDATE` em
+`tool_grants` executados em transação e revertidos com `ROLLBACK`; RLS `FORCE`
+ativo nas quatro tabelas. Nenhuma URL, senha, hash ou token foi exibido.
+
+Verificação reexecutada: `prisma:validate`, `prisma:generate`, `typecheck`,
+`lint`, `npm test` (24 arquivos, 116 testes), `build`, a auditoria de
+dependências (`found 0 vulnerabilities`) e `git diff --check` — todos
+limpos. `docs/evidencias/f5-1.md` passou de `PARTIAL` para `VALIDATED` com as
+31 asserções e os números acima.
+
+Estado do Git: correção da DAL e teste de regressão comitados em feature
+separada; evidência e registros operacionais comitados em seguida, com push
+autorizado para `origin`. Os quatro documentos operacionais foram atualizados
+antes dos commits (regra §3.7). O servidor `npm run dev` foi iniciado nesta
+rodada (PID `20928`) para o E2E e segue ligado em `http://localhost:3000`;
+`next-env.d.ts` foi revertido após a regeneração feita pelo `next dev`.
+
+O veredito P6 permanece `rework — escopo incompleto`: gates e E2E verdes não
+substituem leitor de tela real nem crítica visual humana. Nenhum participante
+real foi liberado; a regra §3.6 continua vigente.
 

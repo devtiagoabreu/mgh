@@ -4,7 +4,7 @@ description: Evolução do projeto e plano completo de execução da Fase A (Pil
 source: docs/002/00-mapa-de-fatiamento.md
 version: 0.1
 status: APPROVED_FOR_EXECUTION
-verified: 2026-11-25
+verified: 2026-11-29
 classification: CONFIDENTIAL - METHODOLOGY IP
 canonical: false
 derived_from:
@@ -369,7 +369,8 @@ sobreposição, usar worktrees (`git-worktrees`) e integrar por branch.
 | 2026-11-27 (20) | F1 implementada e validada somente no local: enum/campo de aparência no `User`, migration aplicada, cookie-espelho validado, Server Action tenant-scoped, boot sem `localStorage`, testes e verificação em navegador. Legado do Neon restaurado no banco a pedido do usuário; nova instrução veta mudanças no Neon e reserva sua reconstrução para depois. Commit em `43adab5`. |
 | 2026-11-27 (21) | F2 implementada: tokens do MGH DS v1.0 traduzidos para CSS em camada separada, ativação futura por `data-ds="mgh-v1"` sem alterar `data-theme`. Documento de origem versionado por decisão do usuário; glows da seção 2.3 escolhidos sobre a variante da seção 5. Teste de paridade, gate de valor cru e contrastes calculados; FINDING 4,23:1 no botão primário registrado sem correção silenciosa. Commit em `0a030c4`. |
 | 2026-11-27 (22) | F5.1 aprovada para cadastro de profissionais (`MENTEE`), concessão tenant-scoped de instrumentos com catálogo inicial apenas `MGH`, e troca obrigatória de senha. Correção registrada: colaboradores são participantes dos instrumentos concedidos. Score e persistência de respostas permanecem bloqueados por falta de matriz canônica; gates inalterados. Plano em `docs/plano-colaboradores-e-grants.md`. |
-| 2026-11-27 (23) | F5.1 implementada parcialmente: schema/migration RLS, DAL, auth `mustChangePassword`, `/trocar-senha`, `/app/profissionais`, grants condicionando navega??o/card/rota MGH. Migration aplicada em local e Neon (regra local+Neon). Corre??o RLS-read aplicada. Verifica??o automatizada verde (24 arquivos/115 testes). E2E limpo do zero p?s-fix pendente; evid?ncia `docs/evidencias/f5-1.md` status `PARTIAL`. |
+| 2026-11-27 (23) | F5.1 implementada parcialmente: schema/migration RLS, DAL, auth `mustChangePassword`, `/trocar-senha`, `/app/profissionais`, grants condicionando navegação/card/rota MGH. Migration aplicada em local e Neon (regra local+Neon). Correção RLS-read aplicada. Verificação automatizada verde (24 arquivos/115 testes). E2E limpo do zero pós-fix pendente; evidência `docs/evidencias/f5-1.md` status `PARTIAL`. |
+| 2026-11-29 (24) | Fase 0 concluída: E2E limpo da F5.1 com 31/31 asserções, cookie de teste mintado sem ler senha do owner, reconcessão corrigida por reativação da linha inativa e role de runtime do Neon com privilégios mínimos de leitura/escrita. Evidência `docs/evidencias/f5-1.md` passou a `VALIDATED`. Commit e push autorizados neste ciclo. |
 
 ---
 
@@ -471,3 +472,32 @@ respostas e cálculo de score continuam bloqueados; `ITEM_BANK_PUBLISHABLE` e
 `MGH_ALLOW_REAL_PARTICIPANTS` não foram alterados. A implementação é validada
 primeiro no PostgreSQL local, sem operações no Neon e sem commit/push até
 autorização explícita.
+
+### Estado em 29/11/2026 — atualiza as notas anteriores desta seção
+
+A instrução de deixar o Neon reservado foi **superada** por autorização
+posterior para replicar a infraestrutura e assumir o runtime. A F5.1 foi
+concluída nos dois bancos: migration, seed sintético, `mgh_app` sem
+`BYPASSRLS` e privilégios mínimos para o fluxo de cadastro/grants. O E2E limpo
+do zero passou com 31/31 asserções em `http://localhost:3000`, usando cookie
+de teste mintado para `MENTOR_OWNER` — sem ler nem rotacionar a senha do
+owner. O colaborador sintético foi removido dos dois bancos.
+
+O defeito de reconcessão foi corrigido em `lib/db/collaborators.ts`: a linha
+inativa de `tool_grants` é reativada por `update`, sem violar
+`@@unique([tenantId, userId, toolKey])`. O teste de regressão está em
+`tests/tools/grant-admin.test.ts`. No Neon, a role de runtime recebeu apenas
+`SELECT/INSERT/UPDATE` em `tool_grants` e `INSERT/UPDATE` em
+`auth_credentials`; revogação continua lógica (`active=false`), sem `DELETE`.
+A validação com `mgh_app` confirmou RLS `FORCE`, isolamento sem tenant e
+`INSERT`/`UPDATE` tenant-scoped revertidos com `ROLLBACK`.
+
+A verificação final foi reexecutada: `prisma:validate`, `prisma:generate`,
+`typecheck`, `lint`, `npm test` (24 arquivos / 116 testes), `build`,
+auditoria de dependências (`found 0 vulnerabilities`) e `git diff --check`.
+`docs/evidencias/f5-1.md` passou a `VALIDATED`. Commit e push autorizados neste
+ciclo; os quatro documentos operacionais foram atualizados antes dos commits
+(regra §3.7). Os bloqueios de `ANX-003`, consentimento/Privacy Notice,
+RPO/RTO, leitor de tela real e crítica visual humana permanecem; nenhum
+participante real foi liberado e o veredito P6 segue `rework — escopo
+incompleto`.
