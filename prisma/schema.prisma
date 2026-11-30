@@ -44,9 +44,12 @@ model Tenant {
   tenantId    String             @map("tenant_id") @db.Uuid
   createdAt   DateTime           @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime           @updatedAt @db.Timestamptz(3)
-  deletedAt   DateTime?          @db.Timestamptz(3)
-  memberships TenantMembership[]
-  toolGrants  ToolGrant[]
+  deletedAt     DateTime?          @db.Timestamptz(3)
+  memberships   TenantMembership[]
+  toolGrants    ToolGrant[]
+  plans         TenantPlan[]
+  cohorts       Cohort[]
+  cohortMembers CohortMember[]
 
   @@unique([tenantId])
   @@unique([tenantId, id])
@@ -66,6 +69,7 @@ model User {
   memberships           TenantMembership[]
   participantIdentities ParticipantIdentity[]
   toolGrants            ToolGrant[]
+  cohortMembers         CohortMember[]
 
   @@unique([tenantId, id])
   @@index([tenantId])
@@ -110,6 +114,69 @@ model ToolGrant {
   @@unique([tenantId, userId, toolKey])
   @@index([tenantId, toolKey])
   @@map("tool_grants")
+  @@schema("public")
+}
+
+/// Plano técnico do workspace. A chave é validada pela allowlist em
+/// lib/plans/catalog.ts. Nenhum campo de preço, assinatura paga, pagamento,
+/// moeda ou fatura existe neste modelo — cobrança está no Parking Lot.
+/// As chaves semeadas aqui são SYNTHETIC_* e não são decisão de produto.
+model TenantPlan {
+  id        String    @id @default(uuid()) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  planKey   String    @map("plan_key")
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt DateTime? @db.Timestamptz(3)
+  tenant    Tenant    @relation(fields: [tenantId], references: [tenantId])
+
+  @@unique([tenantId, planKey])
+  @@unique([tenantId, id])
+  @@index([tenantId, planKey])
+  @@map("tenant_plans")
+  @@schema("public")
+}
+
+/// Coorte sintética do workspace. A chave é validada pela allowlist em
+/// lib/cohorts/catalog.ts; nenhum dado de participante real é armazenado aqui.
+model Cohort {
+  id        String          @id @default(uuid()) @db.Uuid
+  tenantId  String          @map("tenant_id") @db.Uuid
+  cohortKey String          @map("cohort_key")
+  active    Boolean         @default(true)
+  createdAt DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime        @updatedAt @db.Timestamptz(3)
+  deletedAt DateTime?       @db.Timestamptz(3)
+  tenant    Tenant          @relation(fields: [tenantId], references: [tenantId])
+  members   CohortMember[]
+
+  @@unique([tenantId, cohortKey])
+  @@unique([tenantId, id])
+  @@index([tenantId, cohortKey])
+  @@map("cohorts")
+  @@schema("public")
+}
+
+/// Vínculo explícito usuário↔coorte, tenant-scoped. Usuários são sintéticos
+/// nesta frente; nenhum convite real nem consentimento é criado aqui.
+model CohortMember {
+  id        String    @id @default(uuid()) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  cohortId  String    @db.Uuid
+  userId    String    @db.Uuid
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt DateTime? @db.Timestamptz(3)
+  tenant    Tenant    @relation(fields: [tenantId], references: [tenantId])
+  cohort    Cohort    @relation(fields: [tenantId, cohortId], references: [tenantId, id])
+  user      User      @relation(fields: [tenantId, userId], references: [tenantId, id])
+
+  @@unique([tenantId, cohortId, userId])
+  @@unique([tenantId, id])
+  @@index([tenantId, cohortId])
+  @@index([tenantId, userId])
+  @@map("cohort_members")
   @@schema("public")
 }
 

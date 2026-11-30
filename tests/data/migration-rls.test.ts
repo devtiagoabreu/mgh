@@ -52,7 +52,7 @@ function policyBlock(table: string, action: string): string {
 describe("P1 — migration RLS", () => {
   it("habilita e força RLS em toda tabela de tenant", () => {
     const tables = tenantTables();
-    expect(tables.length).toBe(18);
+    expect(tables.length).toBe(21);
     for (const table of tables) {
       expect(
         sql,
