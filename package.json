@@ -20,7 +20,8 @@
     "prisma:migrate": "prisma migrate dev --config prisma/prisma.config.ts",
     "prisma:deploy": "prisma migrate deploy --config prisma/prisma.config.ts",
     "db:seed": "tsx prisma/seed.ts",
-    "db:seed:auth": "node --env-file=.env prisma/seed-auth.mjs"
+    "db:seed:auth": "node --env-file=.env prisma/seed-auth.mjs",
+    "db:seed:f5": "node prisma/seed-f5.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
