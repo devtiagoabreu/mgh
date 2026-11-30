@@ -4,7 +4,7 @@ description: Histórico operacional canônico do projeto MGH — decisões, exec
 source: docs/002/context.md
 version: 0.1
 status: ACTIVE
-verified: 2026-11-29
+verified: 2026-11-30
 classification: CONFIDENTIAL - METHODOLOGY IP
 canonical: false
 derived_from:
@@ -1489,4 +1489,80 @@ rodada (PID `20928`) para o E2E e segue ligado em `http://localhost:3000`;
 O veredito P6 permanece `rework — escopo incompleto`: gates e E2E verdes não
 substituem leitor de tela real nem crítica visual humana. Nenhum participante
 real foi liberado; a regra §3.6 continua vigente.
+
+### 2026-11-30 — F5: cadastros sintéticos de plano, membros e coorte
+
+O usuário escolheu `F5 — cadastros sintéticos (Recommended)` e aprovou o plano
+em `docs/plano-f5-cadastros-sinteticos.md` com `Pode fazer (Recommended)`.
+Quatro decisões ficaram fechadas antes da escrita: escopo de seed + DAL +
+leitura (sem UI administrativa), plano por allowlist sem cobrança, coorte com
+`Cohort`/`CohortMember` tenant-scoped, e aplicação nos dois bancos. A aprovação
+**não** autorizou commit ou push; a publicação depende de pedido separado na
+fase final. Nenhuma regra metodológica, texto canônico, ID, SELF,
+consentimento, Privacy Notice, versão, gate ou regra de score foi alterado.
+
+Implementação:
+
+- Modelos `TenantPlan`, `Cohort` e `CohortMember` em `prisma/schema.prisma`, com
+  `tenantId`, `@@unique([tenantId, id])`, `deletedAt` e `@@schema("public")`.
+- Migration `20261130000000_f5_synthetic_catalog` com tabelas, índices, FKs,
+  `ENABLE` + `FORCE` e 4 policies por tabela baseadas em
+  `app.current_tenant_id`.
+- Allowlists em `lib/catalog/f5-key.ts`, `lib/plans/catalog.ts` e
+  `lib/cohorts/catalog.ts`: somente `SYNTHETIC_PILOT`, `SYNTHETIC_COHORT_A` e
+  `SYNTHETIC_COHORT_B`; chaves desconhecidas, vazias ou com termo de cobrança
+  são rejeitadas.
+- DAL somente leitura em `lib/db/plans.ts` e `lib/db/cohorts.ts`, com
+  `withTenantTransaction` + `tenantScopedWhere`. Nenhum `create`/`update`/
+  `delete` e nenhuma leitura por `id` solto.
+- Seed idempotente `prisma/seed-f5.mjs` e script `db:seed:f5`: sem senha em
+  claro, sem token e sem dado real; `AUTH_SEED_TENANT_ID` e `DIRECT_URL`
+  exigidos do ambiente. Duas execuções resultam em 1 plano, 2 coortes e 1
+  vínculo. `mentee@example.test` fica em `SYNTHETIC_COHORT_A`;
+  `SYNTHETIC_COHORT_B` permanece vazio.
+
+Bancos — `DIRECT_URL`/`DATABASE_URL` injetadas só no ambiente dos processos,
+sem exibir valores. Local e Neon ficaram com 7 migrations e
+`Database schema is up to date!`; o seed rodou duas vezes em cada um sem
+duplicata. Com `app.current_tenant_id` as contagens são `1 / 2 / 1` nos dois;
+sem ele, `0 / 0 / 0`. A role de runtime local `mgh_local` e a do Neon
+`mgh_app` têm `rolbypassrls=false`. No Neon foram concedidos apenas `SELECT`
+em `tenant_plans`, `cohorts` e `cohort_members` para `mgh_app`, confirmados por
+`information_schema.role_table_grants`; nenhum `INSERT`/`UPDATE`/`DELETE` nesses
+objetos. O aviso do `pg` sobre `sslmode=require` é informativo e nenhuma URL
+foi alterada.
+
+Verificação reexecutada antes deste registro:
+
+| Evidência | Resultado |
+|---|---|
+| `npm run prisma:validate` / `prisma:generate` | schema válido; client v7.10.1 gerado |
+| `npm run typecheck` / `npm run lint` | limpos |
+| `npm test` | 29 arquivos, 143 testes aprovados |
+| `npm run build` | compilou; rotas dinâmicas `/`, `/api/auth/[...nextauth]`, `/app`, `/app/mgh`, `/app/perfil`, `/app/profissionais`, `/trocar-senha`; `/login` e `/_not-found` estáticos |
+| `npm audit --audit-level=high` | `found 0 vulnerabilities` |
+| `git diff --check` | limpo |
+
+`docs/evidencias/f5.md` foi escrito com status `VALIDATED`, sem URL, senha,
+hash ou token. A correção de encoding no parágrafo `Atualização operacional de
+27/11/2026` de `docs/guia-didatico-fase-a.md` foi feita nesta frente, sem
+alterar fato, decisão ou valor.
+
+Gates intactos: `ITEM_BANK_PUBLISHABLE=false`, `BANK-0.2` (`DRAFT`) e
+`MGH_ALLOW_REAL_PARTICIPANTS=false`. Nenhum run, resposta RAW, D/I/S/C ou
+conclusão sobre pessoas foi criado. Pagamentos seguem no Parking Lot de
+`PROD-TEN-001`. Convite/consentimento de participantes reais, `ANX-003`,
+`ANX-005`, `OPEN-TEN-001`, `OPEN-TECH-006` e o `SPECIFICATION CONFLICT`
+`REPEAT_WAVE` / `REPEAT_O0_WAVE` permanecem em aberto.
+
+Publicação autorizada pelo usuário nesta rodada. Os quatro documentos
+operacionais foram atualizados antes dos commits (regra §3.7). Commits por
+feature em `main`: `f62b096` (modelo, migration, allowlists e testes de
+paridade), `d6f0605` (DAL de leitura e fakes), `cfb6b38` (seed e script
+`db:seed:f5`). O push em `origin` foi feito depois do commit documental com os
+hashes finais.
+
+Veredito P6: `rework — escopo incompleto`; gates verdes não substituem leitor
+de tela real nem crítica visual humana. Nenhum participante real foi liberado.
+A regra §3.6 continua vigente.
 

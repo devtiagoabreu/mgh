@@ -6,7 +6,7 @@ developer: Tiago de Abreu
 source: docs/historico.md
 version: 0.1
 status: DERIVED_EXPLANATORY
-verified: 2026-11-29
+verified: 2026-11-30
 classification: CONFIDENTIAL
 canonical: false
 derived_from:
@@ -542,7 +542,7 @@ registradas continuam reservadas à autoridade MGH.
 
 ### Atualização operacional de 27/11/2026
 
-Em 27/11/2026, a F5.1 foi implementada parcialmente (`docs/plano-colaboradores-e-grants.md`, evid?ncia `docs/evidencias/f5-1.md`, status `PARTIAL`): o `MENTOR_OWNER` pode cadastrar profissionais, conceder/revogar o instrumento `MGH` por workspace e a troca de senha tempor?ria ? obrigat?ria no primeiro acesso. A migration F5.1 foi aplicada no PostgreSQL local e no Neon. O E2E limpo do zero p?s-corre??o RLS-read ainda est? pendente. N?o houve libera??o de participante real, nem persist?ncia de resposta, nem score/D/I/S/C.
+Em 27/11/2026, a F5.1 foi implementada parcialmente (`docs/plano-colaboradores-e-grants.md`, evidência `docs/evidencias/f5-1.md`, status `PARTIAL`): o `MENTOR_OWNER` pode cadastrar profissionais, conceder/revogar o instrumento `MGH` por workspace e a troca de senha temporária é obrigatória no primeiro acesso. A migration F5.1 foi aplicada no PostgreSQL local e no Neon. O E2E limpo do zero pós-correção RLS-read ainda está pendente. Não houve liberação de participante real, nem persistência de resposta, nem score/D/I/S/C.
 
 A demonstração local passou por duas correções que não tocam a metodologia:
 o botão `CONTINUAR` agora reconhece caixas marcadas antes da página terminar
@@ -575,6 +575,25 @@ teste.
 A mesma estrutura de painel foi replicada no banco de produção (Neon), com uma
 conta de acesso que não pode ignorar as regras de separação por workspace. Os
 números continuam sendo zeros reais; nenhum participante foi cadastrado.
+
+### Atualização operacional de 30/11/2026
+
+A frente F5 acrescentou cadastros **sintéticos** de plano e de coorte, sem
+cobrança. Há um plano técnico de piloto (`SYNTHETIC_PILOT`) e duas coortes
+(`SYNTHETIC_COHORT_A` e `SYNTHETIC_COHORT_B`). Um usuário sintético já existente
+foi vinculado à primeira coorte; a segunda ficou vazia de propósito, para
+mostrar o estado vazio. Nenhuma interface administrativa nova foi criada: a
+leitura é feita por uma camada de dados que só consulta o workspace verificado.
+As chaves são fixtures de teste, não decisões metodológicas nem de produto.
+
+As tabelas novas usam as mesmas regras de separação por workspace dos demais
+dados: sem a identificação do workspace elas não devolvem nada; com ela,
+devolvem somente o que pertence a ele. Isso foi conferido no banco local e no
+banco de produção, com a conta de leitura que não pode ignorar tais regras.
+Nenhum preço, assinatura paga, fatura ou forma de pagamento foi acrescentado —
+pagamentos seguem fora do escopo. Continuam bloqueados participantes reais,
+convite e consentimento, persistência de respostas e cálculo de score. Os
+textos do instrumento, os códigos, os gates e a regra de score não mudaram.
 
 — **Alisson Campos**
 Desenvolvido por **Tiago de Abreu**.

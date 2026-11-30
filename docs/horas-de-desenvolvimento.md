@@ -4,7 +4,7 @@ description: Apontamento estimado de esforço por feature da Fase A, derivado do
 source: git log --numstat; docs/historico.md
 version: 0.1
 status: DERIVED_ESTIMATE
-verified: 2026-11-29
+verified: 2026-11-30
 classification: CONFIDENTIAL - METHODOLOGY IP
 canonical: false
 derived_from:
@@ -91,15 +91,26 @@ Ela é uma convenção deste documento, não uma regra da metodologia MGH™.
 | F3 — seletor de aparência, Perfil e DS no tema escuro | commit neste ciclo | 340 + 120 | ≈ 7 h 30 min |
 | F4 — casca SaaS `/app`, navegação e instrumento em `/app/mgh` | commit neste ciclo | 309 + 90 | ≈ 7 h |
 | F4.1 — dashboard operacional, KPIs reais e nav ocultável | commit neste ciclo | 971 + 107 | ≈ 21 h |
+| F5 — plano, coortes e membros sintéticos, DAL de leitura | `f62b096` + `d6f0605` + `cfb6b38` | 782 + 309 | ≈ 18 h |
 
-**Total estimado das features publicadas:** ≈ 352 h 30 min.
+**Total estimado das features publicadas e em preparação:** ≈ 370 h 30 min.
 O total foi revisado neste ciclo: a estimativa anterior da F5.1 estava
-subestimada e o registro documental `6aa0638` ainda não estava somado. Ele é a
-soma das estimativas acima; não é tempo medido.
+subestimada, o registro documental `6aa0638` ainda não estava somado e a F5
+entrou com ≈ 18 h. Ele é a soma das estimativas acima; não é tempo medido.
 
 ---
 
 ## 4. Frente em andamento
+
+A F5 foi concluída localmente e nos dois bancos em 30/11/2026: modelo,
+migration, allowlists, DAL de leitura e seed idempotente, sem UI administrativa
+e sem cobrança. A estimativa de ≈ 18 h vem de 782 linhas de código/SQL/testes
+(≈ 15 h 40 min) e 309 linhas de documentação e evidência (≈ 2 h), além de
+≈ 30 min de verificação de runtime fora do repositório. A frente foi publicada
+em `f62b096` + `d6f0605` + `cfb6b38`, com push em `origin` autorizado nesta
+rodada. A bateria final
+rodou 29 arquivos / 143 testes, build com sete rotas dinâmicas, schema válido,
+auditoria sem vulnerabilidades e `diff --check` limpo.
 
 A F1 foi publicada em `43adab5` + `6815414` (push `265415e..6815414`); a F2
 foi comitada em `0a030c4`; a correção do `CONTINUAR` em `2eee2a0`. A frente

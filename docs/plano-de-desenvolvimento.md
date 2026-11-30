@@ -4,7 +4,7 @@ description: Evolução do projeto e plano completo de execução da Fase A (Pil
 source: docs/002/00-mapa-de-fatiamento.md
 version: 0.1
 status: APPROVED_FOR_EXECUTION
-verified: 2026-11-29
+verified: 2026-11-30
 classification: CONFIDENTIAL - METHODOLOGY IP
 canonical: false
 derived_from:
@@ -501,3 +501,38 @@ ciclo; os quatro documentos operacionais foram atualizados antes dos commits
 RPO/RTO, leitor de tela real e crítica visual humana permanecem; nenhum
 participante real foi liberado e o veredito P6 segue `rework — escopo
 incompleto`.
+
+### Estado em 30/11/2026 — F5 concluída localmente e nos dois bancos
+
+O usuário aprovou `docs/plano-f5-cadastros-sinteticos.md` com `Pode fazer
+(Recommended)`. A frente entregou somente cadastros sintéticos de plano e
+coorte, allowlists, DAL de leitura e seed idempotente — sem UI administrativa
+nova e sem cobrança. `SYNTHETIC_PILOT`, `SYNTHETIC_COHORT_A` e
+`SYNTHETIC_COHORT_B` são fixtures marcadas como não canônicas; termos de preço,
+pagamento e fatura são rejeitados pela validação compartilhada. Nenhum
+gateway, assinatura paga ou moeda foi acrescentado: `pagamentos` permanece no
+Parking Lot de `PROD-TEN-001 §6`.
+
+As três tabelas novas (`tenant_plans`, `cohorts`, `cohort_members`) têm RLS
+`ENABLE` + `FORCE` e policies por `app.current_tenant_id`. A leitura é feita em
+transação tenant-scoped, sem escrita e sem leitura por `id` solto. Migration e
+seed foram aplicados no PostgreSQL local e no Neon: 7 migrations, seed
+idempotente em duas execuções, contagens `1 / 2 / 1` com tenant e `0 / 0 / 0`
+sem ele. No Neon, a role de runtime `mgh_app` (`NOBYPASSRLS`) recebeu somente
+`SELECT` nos três objetos; a role de migrations permanece separada.
+
+A bateria final reexecutou `prisma:validate`, `prisma:generate`, `typecheck`,
+`lint`, `npm test` (29 arquivos / 143 testes), `build`, auditoria de
+dependências (`found 0 vulnerabilities`) e `git diff --check` — todos limpos.
+`docs/evidencias/f5.md` registra o resultado como `VALIDATED`, sem URL, senha,
+hash ou token. A publicação foi autorizada em pedido separado: commits por
+feature em `main` (`f62b096` modelo/migration/allowlists, `d6f0605` DAL,
+`cfb6b38` seed) e push em `origin` após o commit documental. Os quatro
+documentos operacionais foram atualizados antes dos commits (regra §3.7).
+
+Bloqueios preservados: participantes reais, convite/consentimento
+(`OPEN-LEGAL-001/002`), persistência de resposta, score/D/I/S/C, `ANX-003`,
+`ANX-005`, `OPEN-TEN-001`, `OPEN-TECH-006`, o `SPECIFICATION CONFLICT`
+`REPEAT_WAVE` / `REPEAT_O0_WAVE` e o veredito P6 `rework — escopo incompleto`.
+Gates congelados intactos: `ITEM_BANK_PUBLISHABLE=false`, `BANK-0.2` (`DRAFT`)
+e `MGH_ALLOW_REAL_PARTICIPANTS=false`. A regra §3.6 continua vigente.
