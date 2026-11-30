@@ -536,3 +536,10 @@ Bloqueios preservados: participantes reais, convite/consentimento
 `REPEAT_WAVE` / `REPEAT_O0_WAVE` e o veredito P6 `rework — escopo incompleto`.
 Gates congelados intactos: `ITEM_BANK_PUBLISHABLE=false`, `BANK-0.2` (`DRAFT`)
 e `MGH_ALLOW_REAL_PARTICIPANTS=false`. A regra §3.6 continua vigente.
+
+Registro de encerramento — 30/11/2026: a publicação da F5 foi concluída com o
+push `18fdf2f..c469acb  main -> main`. O commit documental `c469acb` registrou
+a evidência `VALIDATED`, o plano `CONCLUÍDO` e os quatro documentos operacionais
+atualizados antes dos commits (regra §3.7). A árvore ficou limpa após o push.
+Este registro final não altera escopo, estimativas, bloqueios nem versões
+congeladas.

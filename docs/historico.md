@@ -1566,3 +1566,49 @@ Veredito P6: `rework — escopo incompleto`; gates verdes não substituem leitor
 de tela real nem crítica visual humana. Nenhum participante real foi liberado.
 A regra §3.6 continua vigente.
 
+### Encerramento da sessão — 2026-11-30
+
+O usuário pediu para deixar tudo pronto para a próxima sessão e salvar o
+histórico desta rodada. Nenhuma metodologia, texto canônico, ID, SELF,
+consentimento, Privacy Notice, versão, gate, regra de score, migration, seed,
+dado de banco ou credencial foi alterado neste encerramento. A única escrita
+foi este registro em `docs/historico.md`.
+
+Publicação da F5 já executada e confirmada:
+
+| Item | Situação |
+|---|---|
+| Commits em `main` | `f62b096`, `d6f0605`, `cfb6b38`, `c469acb` |
+| Push | `18fdf2f..c469acb  main -> main` |
+| `git status --short --branch` | `## main...origin/main`, sem alterações no momento do push |
+| `git diff --check` | limpo |
+| `npm test` após os commits | 29 arquivos, 143 testes aprovados |
+| Bateria antes dos commits | `prisma:validate`, `typecheck`, `lint`, `build`, `npm audit --audit-level=high` (`found 0 vulnerabilities`) |
+
+`docs/evidencias/f5.md` permanece com status `VALIDATED` e
+`docs/plano-f5-cadastros-sinteticos.md` com status `CONCLUÍDO`. Os quatro
+documentos operacionais (`docs/historico.md`,
+`docs/guia-didatico-fase-a.md`, `docs/plano-de-desenvolvimento.md` e
+`docs/horas-de-desenvolvimento.md`) foram atualizados antes dos commits da F5,
+conforme a regra §3.7.
+
+Ambiente local: listener confirmado na porta `3000` (PID `48468` nesta
+checagem); o fluxo de autenticação continua usando `http://localhost:3000`.
+Nenhuma operação foi feita contra o Neon neste encerramento e nenhuma URL,
+senha, hash, token ou segredo foi exibido ou versionado.
+
+Para a próxima sessão: começar por `docs/historico.md` (carregado via
+`opencode.json`); confirmar `git status --short --branch`; não tocar
+`docs/001`, `docs/002/**` ou `.env` sem autorização explícita; aplicar a regra
+§3.6 (nunca inventar; na dúvida, parar e perguntar); antes de dizer "pronto",
+reexecutar a bateria da seção 6; commits por feature e push/merge em `main`
+somente com autorização; atualizar os quatro documentos antes de commit/push
+(§3.7).
+
+Frentes em aberto, sem alteração: `ANX-003`, `ANX-005`,
+`OPEN-LEGAL-001/002`, `OPEN-TEN-001`, `OPEN-TECH-006`, o
+`SPECIFICATION CONFLICT` `REPEAT_WAVE` / `REPEAT_O0_WAVE` e a auditoria
+renderizada de acessibilidade com leitor de tela real e crítica visual humana.
+Veredito P6: `rework — escopo incompleto`. Nenhum participante real foi
+liberado. A regra §3.6 continua vigente.
+

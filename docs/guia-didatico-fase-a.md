@@ -595,6 +595,12 @@ pagamentos seguem fora do escopo. Continuam bloqueados participantes reais,
 convite e consentimento, persistência de respostas e cálculo de score. Os
 textos do instrumento, os códigos, os gates e a regra de score não mudaram.
 
+Registro de encerramento: a F5 foi publicada em `main` (`f62b096`, `d6f0605`,
+`cfb6b38` e `c469acb`; push `18fdf2f..c469acb`). Os quatro documentos
+operacionais foram atualizados antes dos commits, conforme a regra §3.7. Nada
+mudou na metodologia, nos textos canônicos ou nos gates; nenhum participante
+real foi liberado.
+
 — **Alisson Campos**
 Desenvolvido por **Tiago de Abreu**.
 
