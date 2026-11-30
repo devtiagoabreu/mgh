@@ -542,4 +542,6 @@ push `18fdf2f..c469acb  main -> main`. O commit documental `c469acb` registrou
 a evidência `VALIDATED`, o plano `CONCLUÍDO` e os quatro documentos operacionais
 atualizados antes dos commits (regra §3.7). A árvore ficou limpa após o push.
 Este registro final não altera escopo, estimativas, bloqueios nem versões
-congeladas.
+congeladas. O registro de encerramento foi publicado em `0d9fe34`
+(push `c469acb..0d9fe34`); a correção documental final também não altera
+escopo, estimativas, bloqueios ou versões congeladas.

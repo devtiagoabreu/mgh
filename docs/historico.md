@@ -1571,8 +1571,9 @@ A regra §3.6 continua vigente.
 O usuário pediu para deixar tudo pronto para a próxima sessão e salvar o
 histórico desta rodada. Nenhuma metodologia, texto canônico, ID, SELF,
 consentimento, Privacy Notice, versão, gate, regra de score, migration, seed,
-dado de banco ou credencial foi alterado neste encerramento. A única escrita
-foi este registro em `docs/historico.md`.
+dado de banco ou credencial foi alterado neste encerramento. As únicas escritas
+foram este registro e as notas de encerramento exigidas pela regra §3.7 nos
+outros três documentos operacionais.
 
 Publicação da F5 já executada e confirmada:
 
@@ -1611,4 +1612,10 @@ Frentes em aberto, sem alteração: `ANX-003`, `ANX-005`,
 renderizada de acessibilidade com leitor de tela real e crítica visual humana.
 Veredito P6: `rework — escopo incompleto`. Nenhum participante real foi
 liberado. A regra §3.6 continua vigente.
+
+Correção documental final: o registro de encerramento acima foi publicado em
+`0d9fe34` (push `c469acb..0d9fe34  main -> main`). A frase sobre a escrita
+única foi corrigida para incluir as notas dos outros três documentos
+operacionais, feitas antes do commit conforme a regra §3.7. Esta correção é
+somente documental: nenhum fato, estimativa, bloqueio, versão ou gate mudou.
 

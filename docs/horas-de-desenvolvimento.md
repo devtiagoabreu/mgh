@@ -220,4 +220,6 @@ feature mudar, corrigir este arquivo no mesmo ciclo do commit.
 Registro de encerramento — 30/11/2026: o push final da F5 foi
 `18fdf2f..c469acb  main -> main`, após os commits `f62b096`, `d6f0605`,
 `cfb6b38` e `c469acb`. Este ajuste é somente documental: nenhuma estimativa de
-feature mudou e o total permanece ≈ 370 h 30 min.
+feature mudou e o total permanece ≈ 370 h 30 min. O registro de encerramento
+foi publicado em `0d9fe34` (push `c469acb..0d9fe34`); a correção documental
+final também não altera estimativas.

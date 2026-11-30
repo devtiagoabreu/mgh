@@ -599,7 +599,9 @@ Registro de encerramento: a F5 foi publicada em `main` (`f62b096`, `d6f0605`,
 `cfb6b38` e `c469acb`; push `18fdf2f..c469acb`). Os quatro documentos
 operacionais foram atualizados antes dos commits, conforme a regra §3.7. Nada
 mudou na metodologia, nos textos canônicos ou nos gates; nenhum participante
-real foi liberado.
+real foi liberado. O registro de encerramento foi publicado em `0d9fe34`
+(push `c469acb..0d9fe34`); a correção documental final não altera fato,
+estimativa ou bloqueio.
 
 — **Alisson Campos**
 Desenvolvido por **Tiago de Abreu**.
