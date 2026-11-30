@@ -66,6 +66,9 @@ export interface TenantDbClient extends RawQueryExecutor {
   user: SimpleDelegate;
   tenantMembership: SimpleDelegate;
   toolGrant: SimpleDelegate;
+  tenantPlan: SimpleDelegate;
+  cohort: SimpleDelegate;
+  cohortMember: SimpleDelegate;
   participantIdentity: SimpleDelegate;
   instrumentVersion: SimpleDelegate;
   itemBankVersion: SimpleDelegate;
