@@ -1621,6 +1621,25 @@ somente documental: nenhum fato, estimativa, bloqueio, versão ou gate mudou.
 
 ---
 
+### 01/12/2026 — Senha de profissional-a@mgh.com definida no Neon
+
+A senha de `profissional-a@mgh.com` (Neon, tenant `aaaaaaaa`, papel `MENTEE`,
+com grant MGH ativo) foi definida como `{Alohomor4}`:
+
+- Hash scrypt gerado com `randomBytes(16)` + `scryptSync`, formato
+  `scrypt$salt_hex$derived_hex` (mesmo padrão de `lib/auth/password.ts`).
+- `auth_credentials` atualizado: `password_hash` gravado, `active = true`,
+  `must_change_password = false` (conforme decisão anterior de permitir login
+  imediato em todas as contas).
+- Verificação somente-leitura: formato válido e `verifyPassword` confere a senha.
+- Não existe no banco local (PostgreSQL `.env.local`) — não há o que alterar lá.
+- Nenhum valor de senha, hash ou token foi exibido, versionado nem commitado.
+- Operação feita somente no Neon, com `DIRECT_URL` injetada apenas no processo.
+- Nenhum texto canônico, ID, SELF, consentimento, versão, gate ou regra de score
+  foi alterado. Nenhum participante real foi liberado.
+
+---
+
 ### 01/12/2026 — MGH para todos os usuários + correção do erro 403 em `/app/profissionais`
 
 O usuário definiu o modelo de papéis: `PLATFORM_ADMIN` = `admin_geral`
