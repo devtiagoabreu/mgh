@@ -521,6 +521,28 @@ body {
   }
 }
 
+/* Link de retorno no cabeçalho: alvo de 44px, como os demais controles. */
+.mgh-header .mgh-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--mgh-space-2);
+  color: var(--mgh-color-text);
+  font-size: var(--mgh-font-label);
+  font-weight: var(--mgh-weight-medium);
+  text-decoration: none;
+  border-radius: var(--mgh-radius-control);
+}
+
+.mgh-header .mgh-link:hover {
+  background: var(--mgh-color-surface-sunken);
+}
+
+.mgh-header .mgh-link:focus-visible {
+  outline: 2px solid var(--mgh-color-focus);
+  outline-offset: 2px;
+}
+
 .mgh-kicker {
   margin: 0;
   color: var(--mgh-color-text-muted);
@@ -1219,6 +1241,7 @@ body {
   .mgh-temporary-password,
   .mgh-sidebar,
   .mgh-sidebar__link,
+  .mgh-header .mgh-link,
   .mgh-dialog {
     border: 1px solid CanvasText;
   }

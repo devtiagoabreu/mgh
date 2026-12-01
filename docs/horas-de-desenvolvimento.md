@@ -92,8 +92,9 @@ Ela é uma convenção deste documento, não uma regra da metodologia MGH™.
 | F4 — casca SaaS `/app`, navegação e instrumento em `/app/mgh` | commit neste ciclo | 309 + 90 | ≈ 7 h |
 | F4.1 — dashboard operacional, KPIs reais e nav ocultável | commit neste ciclo | 971 + 107 | ≈ 21 h |
 | F5 — plano, coortes e membros sintéticos, DAL de leitura | `f62b096` + `d6f0605` + `cfb6b38` | 782 + 309 | ≈ 18 h |
+| F6.1 — MGH para todos os usuários + correção 403 em `/app/profissionais` | sem commit | ~30 + ~60 | ≈ 1 h 45 min |
 
-**Total estimado das features publicadas e em preparação:** ≈ 370 h 30 min.
+**Total estimado das features publicadas e em preparação:** ≈ 372 h 15 min.
 O total foi revisado neste ciclo: a estimativa anterior da F5.1 estava
 subestimada, o registro documental `6aa0638` ainda não estava somado e a F5
 entrou com ≈ 18 h. Ele é a soma das estimativas acima; não é tempo medido.

@@ -128,8 +128,9 @@ metodologia, gates, textos canônicos nem o plano P0–P7 abaixo.
 | F3 | Seletor de tema no cabeçalho e em `Perfil → Aparência` | Concluída e publicada em `main` (`c2a9358`); validada localmente em claro/escuro |
 | F4 | Shell SaaS em `/app/...`, com MGH como único módulo ativo | Concluída e publicada em `main` (`90ab302`); `/app/mgh` instrumento, `/app/perfil` mantido |
 | F4.1 | Dashboard operacional em `/app` e navegação ocultável | Implementada, validada localmente e comitada neste ciclo; KPIs reais do tenant local, sem score ou dados de pessoas |
-| F5 | Cadastros sintéticos de tenant, membros e coorte; planos sem cobrança | Não iniciada |
+| F5 | Cadastros sintéticos de tenant, membros e coorte; planos sem cobrança | Concluída e publicada em `main` (`f62b096`, `d6f0605`, `cfb6b38`) |
 | F6 | MGH em governança: sem score, KPIs D/I/S/C, agregados ou respostas individuais | Não iniciada |
+| F6.1 | MGH concedido a todos os usuários ativos de todos os tenants (local + Neon) e correção de acesso negado em `/app/profissionais` (500 → 403) | Concluído localmente, sem commit nem push |
 
 ---
 

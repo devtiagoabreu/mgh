@@ -109,4 +109,23 @@ describe("F4 — casca SaaS do workspace", () => {
       'revalidatePath("/app/mgh")',
     );
   });
+
+  it("mantém as correções de alvo e nomeação da auditoria renderizada", () => {
+    const home = source("app/app/page.tsx");
+    const css = source("app/globals.css");
+    const profissionais = source("app/app/profissionais/page.tsx");
+
+    expect(home).not.toContain(
+      '<div className="mgh-card" aria-labelledby="mgh-dashboard-module">',
+    );
+    expect(home).toContain('aria-labelledby="mgh-dashboard-module"');
+
+    const start = css.indexOf(".mgh-header .mgh-link {");
+    const rule = css.slice(start, css.indexOf(".mgh-header .mgh-link:hover"));
+    expect(start).toBeGreaterThan(-1);
+    expect(rule).toContain("min-height: 44px");
+    expect(css).toContain(".mgh-header .mgh-link:focus-visible");
+    expect(css).toContain(".mgh-header .mgh-link,");
+    expect(profissionais).toContain('className="mgh-link" href="/app"');
+  });
 });

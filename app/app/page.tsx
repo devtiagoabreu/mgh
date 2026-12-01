@@ -171,7 +171,7 @@ export default async function WorkspaceHome() {
               </div>
             </div>
           ) : (
-            <div className="mgh-card" aria-labelledby="mgh-dashboard-module">
+            <div className="mgh-card">
               <p className="mgh-kicker">Instrumentos</p>
               <h2 id="mgh-dashboard-module" className="mgh-heading-2">
                 Nenhum instrumento concedido

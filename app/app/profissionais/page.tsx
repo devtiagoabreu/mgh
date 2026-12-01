@@ -1,10 +1,10 @@
 import { CreateCollaboratorForm, ToolGrantsForm } from "@/components/collaborator-forms";
-import { assertMentorOwner } from "@/lib/actions/access";
 import { requireVerifiedSession } from "@/lib/auth/session";
 import { getPrisma } from "@/lib/db/client";
 import { listCollaborators } from "@/lib/db/collaborators";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { forbidden } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Profissionais — MGH — Fase A",
@@ -13,7 +13,9 @@ export const metadata: Metadata = {
 /** Administração de colaboradores e concessões, restrita a MENTOR_OWNER. */
 export default async function CollaboratorsPage() {
   const { context } = await requireVerifiedSession();
-  assertMentorOwner(context.role);
+  // Ação de servidor continua usando assertMentorOwner; aqui o acesso negado
+  // precisa virar resposta 403 com UI própria, não erro 500.
+  if (context.role !== "MENTOR_OWNER") forbidden();
   const collaborators = await listCollaborators(await getPrisma(), context);
 
   return (

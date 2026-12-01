@@ -1619,3 +1619,44 @@ Correção documental final: o registro de encerramento acima foi publicado em
 operacionais, feitas antes do commit conforme a regra §3.7. Esta correção é
 somente documental: nenhum fato, estimativa, bloqueio, versão ou gate mudou.
 
+---
+
+### 01/12/2026 — MGH para todos os usuários + correção do erro 403 em `/app/profissionais`
+
+O usuário definiu o modelo de papéis: `PLATFORM_ADMIN` = `admin_geral`
+(operação entre tenants), `MENTOR_OWNER` = dono do workspace que concede
+instrumentos, `MENTEE` = profissional/mentorado que recebe. Foi decidido
+conceder MGH a **todos os usuários ativos de todos os tenants**, nos dois
+bancos (PostgreSQL local `.env.local` e Neon `.env`).
+
+**O que foi executado (apenas banco e configuração; nenhum texto canônico,
+ID, SELF, consentimento, versão, gate ou regra de score foi alterado):**
+
+- `prisma/grant-mgh-to-all.mjs` (criado e removido após uso): concede `MGH`
+  a todos os usuários ativos de todos os tenants, idempotente (reativa linha
+  inativa ou cria grant). Rodado nos dois bancos com `DIRECT_URL` injetado só
+  no processo, sem exibir segredos.
+- Resultado local: 3 grants em 2 tenants; todos com MGH (`sem_MGH = 0`).
+- Resultado Neon: 4 grants em 2 tenants; todos com MGH (`sem_MGH = 0`).
+- Nenhum participante real foi liberado; nenhum run, resposta RAW, D/I/S/C ou
+  conclusão sobre pessoas foi criado.
+
+**Correção de acesso negado (erro 500 → 403):**
+
+- `next.config.ts`: ativado `experimental.authInterrupts: true`.
+- `app/app/profissionais/page.tsx`: substituição de `assertMentorOwner` (que
+  lançava exceção não tratada → HTTP 500) por `forbidden()` do Next.js
+  (resposta 403 com UI própria).
+- `app/app/forbidden.tsx`: novo arquivo com tela de "Acesso negado" com 403,
+  mantendo a casca do workspace e não revelando dados da rota protegida.
+
+**Não alterado:** o papel do `PLATFORM_ADMIN` continua negado por
+`PROD-TEN-001` e por `assertMentorOwner` nas actions de servidor
+(`lib/actions/access.ts`); sem UI administrativa de `PLATFORM_ADMIN` criada;
+sem mudança no modelo de papéis.
+
+**Estado do Git neste momento:** alterações locais em `main`, sem commit e
+sem push. Servidor `npm run dev` em `http://localhost:3000` foi deixado ligado
+para testes manuais. Veredito P6 permanece `rework — escopo incompleto`. Nenhum
+participante real foi liberado. A regra §3.6 continua vigente.
+

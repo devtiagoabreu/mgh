@@ -103,7 +103,7 @@ usamos apenas `[PLACEHOLDER SINTÉTICO — NÃO CANÔNICO]`.
 | `Tiago de Abreu` | **Desenvolvedor do projeto.** Não é o mentor nem o autor deste guia | — |
 | `MENTOR_OWNER` | Dono do workspace (o "espaço" do mentor) | Alisson Campos é o primeiro |
 | `MENTEE` | Mentorado; participante do piloto | Participantes reais **bloqueados** até liberação legal |
-| `PLATFORM_ADMIN` | Administrador da plataforma | Papel previsto |
+| `PLATFORM_ADMIN` | Administrador da plataforma (`admin_geral`) | Cuida de todos os tenants; operação entre workspaces |
 | `MENTOR_ASSISTANT` | Assistente do mentor | `DEFERIDO` — não implementado |
 
 **Regra humana central:** toda decisão que afeta uma pessoa ou encerra uma
@@ -602,6 +602,28 @@ mudou na metodologia, nos textos canônicos ou nos gates; nenhum participante
 real foi liberado. O registro de encerramento foi publicado em `0d9fe34`
 (push `c469acb..0d9fe34`); a correção documental final não altera fato,
 estimativa ou bloqueio.
+
+### Atualização operacional de 01/12/2026
+
+O modelo de papéis ficou claro para todos: o `PLATFORM_ADMIN` (`admin_geral`)
+cuida de todos os tenants; o `MENTOR_OWNER` é o dono de cada workspace e é quem
+concede instrumentos; o `MENTEE` é o profissional que recebe o acesso.
+
+Foi decidido conceder o instrumento **MGH a todos os usuários ativos de todos
+os tenants**, nos dois bancos (PostgreSQL local `.env.local` e Neon `.env`).
+Resultado: todos os usuários de todos os workspaces agora têm MGH ativo
+(`sem_MGH = 0` em ambos os bancos). Nenhum participante real foi liberado,
+nenhuma resposta foi salva e nenhum score foi calculado.
+
+Também foi corrigido o erro 500 que aparecia quando alguém sem permissão
+tentava abrir a tela de **Profissionais**. Agora essa tela responde 403
+("Acesso negado") com uma mensagem própria, em vez de mostrar uma página
+de erro quebrada. Isso não muda quem pode ou não entrar — apenas mostra
+um aviso claro em vez de quebrar a tela.
+
+Nenhum texto canônico, código, ID, SELF, consentimento, versão, gate nem
+regra de score foi alterado. Os quatro documentos operacionais foram
+atualizados antes de qualquer commit (regra §3.7).
 
 — **Alisson Campos**
 Desenvolvido por **Tiago de Abreu**.
