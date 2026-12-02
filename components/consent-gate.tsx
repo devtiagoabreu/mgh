@@ -8,6 +8,8 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   CONSENT_BUTTON,
   CONSENT_CHECKBOXES,
@@ -62,53 +64,59 @@ export function ConsentGate({ onDecision, info }: ConsentGateProps) {
   }
 
   return (
-    <form className="mgh-card" onSubmit={handleSubmit}>
-      <div className="mgh-card__header">
-        <h2 className="mgh-heading-2">Consentimento</h2>
-        {info}
-      </div>
-      <p id={statementId} className="mgh-copy">
-        {CONSENT_STATEMENT}
-      </p>
-      <p className="mgh-note">
-        Texto metodológico do piloto. A redação jurídica final e o aviso de
-        privacidade ainda dependem de revisão.
-      </p>
+    <Card>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle id="mgh-consent-title">Consentimento</CardTitle>
+            {info}
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <p id={statementId} className="mgh-copy">
+            {CONSENT_STATEMENT}
+          </p>
+          <p className="mgh-note">
+            Texto metodológico do piloto. A redação jurídica final e o aviso de
+            privacidade ainda dependem de revisão.
+          </p>
 
-      <div className="mgh-choice-list">
-        {CONSENT_CHECKBOXES.map((label, index) => (
-          <label key={label} className="mgh-choice">
-            <input
-              ref={(element) => {
-                inputs.current[index] = element;
-              }}
-              className="mgh-choice__input"
-              type="checkbox"
-              checked={accepted[index]}
-              onChange={(event) => {
-                const next = [...accepted];
-                next[index] = event.target.checked;
-                setAccepted(next);
-              }}
-              aria-describedby={statementId}
-            />
-            <span className="mgh-choice__text">{label}</span>
-          </label>
-        ))}
-      </div>
+          <div className="space-y-2">
+            {CONSENT_CHECKBOXES.map((label, index) => (
+              <label key={label} className="mgh-choice flex items-center gap-2 cursor-pointer select-none p-2 rounded-card hover:bg-surface-sunken transition-colors">
+                <input
+                  ref={(element) => {
+                    inputs.current[index] = element;
+                  }}
+                  className="mgh-choice__input"
+                  type="checkbox"
+                  checked={accepted[index]}
+                  onChange={(event) => {
+                    const next = [...accepted];
+                    next[index] = event.target.checked;
+                    setAccepted(next);
+                  }}
+                  aria-describedby={statementId}
+                />
+                <span className="mgh-choice__text">{label}</span>
+              </label>
+            ))}
+          </div>
+        </CardContent>
 
-      <div className="mgh-actions">
-        <button type="submit" className="mgh-button" disabled={!allAccepted}>
-          {CONSENT_BUTTON}
-        </button>
-        <button
-          type="button"
-          className="mgh-button mgh-button--secondary"
-          onClick={() => onDecision("decline")}
-        >
-          {CONSENT_DECLINE}
-        </button>
-      </div>
-    </form>
+        <div className="mgh-actions flex gap-2">
+          <Button type="submit" disabled={!allAccepted}>
+            {CONSENT_BUTTON}
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => onDecision("decline")}
+          >
+            {CONSENT_DECLINE}
+          </Button>
+        </div>
+      </form>
+    </Card>
   );
 }

@@ -1,4 +1,6 @@
 import { COMPLETED_TEXT, COMPLETED_TITLE } from "@/lib/canonical/instrument";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 /**
  * P-14 — Tela final (08:1893-1909). Encerramento sem resultado, score ou
@@ -6,24 +8,20 @@ import { COMPLETED_TEXT, COMPLETED_TITLE } from "@/lib/canonical/instrument";
  */
 export function CompletionPanel({ onRestart }: { onRestart: () => void }) {
   return (
-    <section className="mgh-card" aria-labelledby="mgh-completed-title">
-      <h2 id="mgh-completed-title" className="mgh-heading-2">
-        {COMPLETED_TITLE}
-      </h2>
-      {COMPLETED_TEXT.map((paragraph) => (
-        <p key={paragraph} className="mgh-copy">
-          {paragraph}
-        </p>
-      ))}
-      <div className="mgh-actions">
-        <button
-          type="button"
-          className="mgh-button mgh-button--secondary"
-          onClick={onRestart}
-        >
+    <Card>
+      <CardHeader>
+        <CardTitle id="mgh-completed-title">{COMPLETED_TITLE}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {COMPLETED_TEXT.map((paragraph) => (
+          <p key={paragraph} className="mgh-copy">
+            {paragraph}
+          </p>
+        ))}
+        <Button type="button" variant="secondary" onClick={onRestart}>
           Reiniciar demonstração
-        </button>
-      </div>
-    </section>
+        </Button>
+      </CardContent>
+    </Card>
   );
 }

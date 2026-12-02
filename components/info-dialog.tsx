@@ -1,12 +1,12 @@
 "use client";
 
-import { useId, type RefObject } from "react";
+import * as React from "react";
 import { INFO_TOPICS, type InfoTopicKey } from "./structural-copy";
 import { StructuralDialog } from "./structural-dialog";
 
 type InfoDialogProps = {
   topic: InfoTopicKey;
-  returnFocusRef: RefObject<HTMLElement | null>;
+  returnFocusRef: React.RefObject<HTMLElement | null>;
   inertRootId: string;
   onClose: () => void;
 };
@@ -18,7 +18,7 @@ export function InfoDialog({
   inertRootId,
   onClose,
 }: InfoDialogProps) {
-  const reactId = useId();
+  const reactId = React.useId();
   const info = INFO_TOPICS[topic];
 
   return (
@@ -32,7 +32,7 @@ export function InfoDialog({
       inertRootId={inertRootId}
       onClose={onClose}
     >
-      <div className="mgh-info-details">
+      <div className="space-y-2">
         {info.details.map((paragraph) => (
           <p key={paragraph} className="mgh-copy">
             {paragraph}

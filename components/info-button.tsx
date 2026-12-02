@@ -1,6 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+import * as React from "react";
+import { Button } from "@/components/ui/button";
+import { Info } from "lucide-react";
 import { INFO_TOPICS, type InfoTopicKey } from "./structural-copy";
 
 type InfoButtonProps = {
@@ -14,32 +16,20 @@ type InfoButtonProps = {
  * para o retorno de foco. O ícone é decorativo e não participa do nome.
  */
 export function InfoButton({ topic, onOpen }: InfoButtonProps) {
-  const ref = useRef<HTMLButtonElement>(null);
+  const ref = React.useRef<HTMLButtonElement>(null);
   const info = INFO_TOPICS[topic];
 
   return (
-    <button
+    <Button
       ref={ref}
       type="button"
-      className="mgh-icon-button mgh-info-button"
+      variant="ghost"
+      size="icon"
       title={info.label}
+      aria-label={info.label}
       onClick={() => onOpen(topic, ref.current)}
     >
-      <svg
-        className="mgh-icon-button__icon"
-        aria-hidden="true"
-        focusable="false"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      >
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 11v5" />
-        <circle cx="12" cy="7.75" r="0.9" fill="currentColor" stroke="none" />
-      </svg>
-      <span className="mgh-visually-hidden">{info.label}</span>
-    </button>
+      <Info size={18} />
+    </Button>
   );
 }

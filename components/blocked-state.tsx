@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 type BlockedStateProps = {
   /** Razão em nível de interface — nunca redação de consentimento. */
@@ -11,18 +12,16 @@ type BlockedStateProps = {
  */
 export function BlockedState({ reason }: BlockedStateProps) {
   return (
-    <section
-      className="mgh-state mgh-state--blocked"
-      role="alert"
-      aria-labelledby="mgh-blocked-title"
-    >
-      <h2 id="mgh-blocked-title" className="mgh-heading-2">
-        Acesso indisponível
-      </h2>
-      <p className="mgh-copy">
-        {reason ?? "Acesso indisponível nesta demonstração estrutural."}
-      </p>
-      <p className="mgh-note">Nenhuma resposta foi registrada.</p>
-    </section>
+    <Card role="alert" aria-labelledby="mgh-blocked-title">
+      <CardHeader>
+        <CardTitle id="mgh-blocked-title">Acesso indisponível</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        <p className="mgh-copy">
+          {reason ?? "Acesso indisponível nesta demonstração estrutural."}
+        </p>
+        <p className="mgh-note">Nenhuma resposta foi registrada.</p>
+      </CardContent>
+    </Card>
   );
 }

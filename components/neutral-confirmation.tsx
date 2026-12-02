@@ -1,4 +1,6 @@
 import type { RefObject } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   FINAL_BUTTON,
   FINAL_TEXT,
@@ -16,25 +18,24 @@ export function NeutralConfirmation({
   onFinish,
 }: NeutralConfirmationProps) {
   return (
-    <section className="mgh-card" aria-labelledby="mgh-confirmation-title">
-      <h2 id="mgh-confirmation-title" className="mgh-heading-2">
-        {FINAL_TITLE}
-      </h2>
-      {FINAL_TEXT.map((paragraph) => (
-        <p key={paragraph} className="mgh-copy">
-          {paragraph}
-        </p>
-      ))}
-      <div className="mgh-actions">
-        <button
+    <Card>
+      <CardHeader>
+        <CardTitle id="mgh-confirmation-title">{FINAL_TITLE}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {FINAL_TEXT.map((paragraph) => (
+          <p key={paragraph} className="mgh-copy">
+            {paragraph}
+          </p>
+        ))}
+        <Button
           ref={buttonRef}
           type="button"
-          className="mgh-button"
           onClick={onFinish}
         >
           {FINAL_BUTTON}
-        </button>
-      </div>
-    </section>
+        </Button>
+      </CardContent>
+    </Card>
   );
 }

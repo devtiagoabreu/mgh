@@ -1,3 +1,7 @@
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
 type ErrorStateProps = {
   onRetry: () => void;
 };
@@ -8,26 +12,18 @@ type ErrorStateProps = {
  */
 export function ErrorState({ onRetry }: ErrorStateProps) {
   return (
-    <section
-      className="mgh-state mgh-state--error"
-      role="alert"
-      aria-labelledby="mgh-error-title"
-    >
-      <h2 id="mgh-error-title" className="mgh-heading-2">
-        Não foi possível carregar
-      </h2>
-      <p className="mgh-copy">
-        Nenhuma resposta foi registrada. Você pode tentar novamente.
-      </p>
-      <div className="mgh-actions">
-        <button
-          type="button"
-          className="mgh-button mgh-button--secondary"
-          onClick={onRetry}
-        >
+    <Card role="alert" aria-labelledby="mgh-error-title">
+      <CardHeader>
+        <CardTitle id="mgh-error-title">Não foi possível carregar</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <p className="mgh-copy">
+          Nenhuma resposta foi registrada. Você pode tentar novamente.
+        </p>
+        <Button type="button" variant="secondary" onClick={onRetry}>
           Tentar novamente
-        </button>
-      </div>
-    </section>
+        </Button>
+      </CardContent>
+    </Card>
   );
 }

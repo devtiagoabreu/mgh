@@ -12,7 +12,7 @@ type AutosaveStatusProps = {
 export function AutosaveStatus({ state = "idle" }: AutosaveStatusProps) {
   return (
     <p
-      className={`mgh-autosave mgh-autosave--${state}`}
+      className="mgh-autosave mgh-autosave--idle"
       role="status"
       aria-live="polite"
     >

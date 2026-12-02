@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   SCENARIO_TOTAL,
   type Scenario,
@@ -23,24 +24,27 @@ export function ScenarioCard({
   const percent = Math.floor((scenario.order / SCENARIO_TOTAL) * 100);
 
   return (
-    <section className="mgh-card" aria-labelledby={headingId}>
-      <div className="mgh-progress">
-        <p className="mgh-progress__label">
-          {`Seu Mapa está ${percent}% construído.`}
-        </p>
+    <Card>
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <p className="mgh-progress__label">
+            {`Seu Mapa está ${percent}% construído.`}
+          </p>
+        </div>
         <progress
-          className="mgh-progress__track"
+          className="mgh-progress__track w-full h-2"
           value={scenario.order}
           max={SCENARIO_TOTAL}
           aria-label="Progresso do instrumento"
           aria-valuetext={`${percent}% construído`}
         />
-      </div>
-
-      <h2 id={headingId} className="mgh-heading-2">
-        {scenario.prompt}
-      </h2>
-      {children}
-    </section>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <h2 id={headingId} className="mgh-heading-2">
+          {scenario.prompt}
+        </h2>
+        {children}
+      </CardContent>
+    </Card>
   );
 }

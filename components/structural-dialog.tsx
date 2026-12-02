@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode, type RefObject } from "react";
+import * as React from "react";
 
 type StructuralDialogProps = {
   titleId: string;
   descriptionId: string;
-  title: ReactNode;
-  description: ReactNode;
+  title: React.ReactNode;
+  description: React.ReactNode;
   closeLabel: string;
-  returnFocusRef: RefObject<HTMLElement | null>;
+  returnFocusRef: React.RefObject<HTMLElement | null>;
   inertRootId: string;
-  children: ReactNode;
+  children: React.ReactNode;
   onClose: () => void;
 };
 
@@ -33,15 +33,15 @@ export function StructuralDialog({
   children,
   onClose,
 }: StructuralDialogProps) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const initialFocusRef = useRef<HTMLButtonElement>(null);
-  const onCloseRef = useRef(onClose);
+  const dialogRef = React.useRef<HTMLDivElement>(null);
+  const initialFocusRef = React.useRef<HTMLButtonElement>(null);
+  const onCloseRef = React.useRef(onClose);
 
-  useEffect(() => {
+  React.useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const previous = (returnFocusRef.current ??
       document.activeElement) as HTMLElement | null;
     const inertRoot = document.getElementById(inertRootId);
@@ -89,10 +89,10 @@ export function StructuralDialog({
   }, [inertRootId, returnFocusRef]);
 
   return (
-    <div className="mgh-dialog-backdrop">
+    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
       <div
         ref={dialogRef}
-        className="mgh-dialog"
+        className="w-full max-w-lg rounded-card border border-border-subtle bg-surface-raised shadow-medium p-6"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -105,11 +105,11 @@ export function StructuralDialog({
           {description}
         </p>
         {children}
-        <div className="mgh-actions">
+        <div className="mgh-actions mt-4 flex justify-end">
           <button
             ref={initialFocusRef}
             type="button"
-            className="mgh-button"
+            className="mgh-button variant-secondary"
             onClick={onClose}
           >
             {closeLabel}
