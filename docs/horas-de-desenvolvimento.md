@@ -97,7 +97,7 @@ Ela é uma convenção deste documento, não uma regra da metodologia MGH™.
 | Design System — migração para Tailwind 4 + Base UI (F0–F4) | `84bb151` + `b988f4b` + `f32de88` + `57fd260` + `0811902` | ~2.100 + ~650 | ≈ 45 h |
 | Auditoria renderizada (Playwright + axe-core) | `ae5c096` | 0 + ~220 | ≈ 1 h 30 min |
 
-**Total estimado das features publicadas e em preparação:** ≈ 424 h 45 min.
+**Total estimado das features publicadas e em preparação:** ≈ 430 h.
 O total foi revisado neste ciclo: a estimativa anterior da F5.1 estava
 subestimada, o registro documental `6aa0638` ainda não estava somado e a F5
 entrou com ≈ 18 h. Ele é a soma das estimativas acima; não é tempo medido.
@@ -201,6 +201,7 @@ neste ciclo. O veredito P6 permanece `rework — escopo incompleto`.
 | RPO/RTO e restore testado | `OPEN-TECH-006` | 3–5 h | Neon + decisão de RPO/RTO |
 | Substituir `AUTH_SECRET` local por valor independente | `docs/historico.md` | 10–20 min | Nenhuma |
 | P7 — admin agregado, governança e release | `docs/plano-de-desenvolvimento.md` | 24–40 h | P4, P5, P6, `OPEN-TEN-001` |
+| Tela de login — Sala de Comando, tema visual e login com Google | `8d2a56b` | ~180 + ~120 | ≈ 5 h |
 
 Estimativas futuras são de planejamento macro. Não autorizam início de
 implementação nem substituem gate ou decisão humana nomeada.

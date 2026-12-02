@@ -1844,3 +1844,41 @@ Estado do Git: alterações locais em `feature/design-system-tailwind`, 7 commit
 sem push. Servidor `npm run dev` em `http://localhost:3000`. Veredito P6
 permanece `rework — escopo incompleto`.
 
+---
+
+### 02/12/2026 — Tela de login — Sala de Comando, tema visual e login com Google
+
+O usuário solicitou melhoria na tela de login: visual profissional, nome
+"Sala de Comando", transparência (glassmorphism) e login com o Google.
+
+**O que foi executado (apenas UI/casca de autenticação; nenhum texto canônico,
+ID, SELF, consentimento, versão, gate ou regra de score foi alterado):**
+
+1. `app/login/page.tsx` — reescrita com fundo com glow effects, card centralizado
+   com backdrop-filter (glassmorphism), nome "Sala de Comando" como identidade
+   visual, título "Mapa de Governo Humano", ícone da marca (bússola/navegação)
+   e rodapé informativo.
+2. `components/login-form.tsx` — reescrito com estados de erro, placeholders e
+   mensagem de que nenhuma credencial é armazenada no navegador.
+3. `components/google-signin-button.tsx` — novo componente cliente para o
+   provedor Google do Auth.js (ativo condicionalmente quando
+   `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` estão definidos).
+4. `auth.ts` — adicionado provider `Google` do `@auth/core/providers/google`
+   (injetado na lista de providers apenas quando as variáveis de ambiente
+   existem).
+5. `.env.example` — adicionadas variáveis `GOOGLE_CLIENT_ID` e
+   `GOOGLE_CLIENT_SECRET` (comentadas como opcional).
+6. `app/globals.css` — adicionados estilos de fundo com 3 glows animados, card
+   de login glassmorphism, botão Google, regras de `forced-colors` e
+   `prefers-reduced-motion`.
+
+**Bateria verde:** `typecheck`, `lint` (0 erros), `npm test` (166/166),
+`build` (incluindo `/login` como estática), `audit` (1 crítica transitória
+pré-existente), `git diff --check` limpo.
+
+Veredito P6 permanece `rework — escopo incompleto`. Nenhum participante real
+foi liberado. A regra §3.6 continua vigente.
+
+Estado do Git: commit `8d2a56b` em `main`, sem push. Servidor `npm run dev` em
+`http://localhost:3000`.
+

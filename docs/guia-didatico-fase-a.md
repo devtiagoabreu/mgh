@@ -708,6 +708,26 @@ atualizados antes de qualquer commit (regra §3.7).
 — **Alisson Campos**
 Desenvolvido por **Tiago de Abreu**.
 
+### Atualização operacional de 02/12/2026 — Tela de login — Sala de Comando, tema visual e login com Google
+
+A tela de login foi reformulada para ficar mais profissional:
+
+- Nome "Sala de Comando" como identidade visual na entrada do sistema.
+- Tema visual com fundo escuro suave, efeitos de luz (glow) e painel central com
+  fundo translúcido (chamado de *glassmorphism*).
+- Ícone da marca (bússola/navegação) ao lado do título "Mapa de Governo Humano".
+- Botão "Continuar com o Google" para entrar com a conta do Google (opcional —
+  só funciona se o administrador configurar as chaves do Google Cloud Console).
+- Mensagem clara avisando que nenhuma credencial é armazenada no navegador.
+
+Essa mudança foi **apenas de aparência**: não alterou nenhum texto do
+instrumento, nenhum código de cenário, nenhum SELF, nenhum consentimento,
+nenhuma versão, nenhum gate nem nenhuma regra de score. Também não tocou o
+banco de dados.
+
+O aplicativo continua disponível apenas em `http://localhost:3000` para testes
+internos; nenhuma pessoa real foi liberada no teste.
+
 ---
 
 ## Fontes consultadas
