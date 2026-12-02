@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { createTenantContextFromVerifiedClaims } from "../../lib/auth/tenant";
 import { verifyPassword } from "../../lib/auth/password";
 import {
-  createCollaborator,
-  listCollaborators,
+  createProfessional,
+  listByRole,
 } from "../../lib/db/collaborators";
 import { tenantScopedData, tenantScopedWhere } from "../../lib/db/context";
 import { createFakeClient } from "./fakes";
@@ -14,21 +14,21 @@ const sessionId = "33333333-3333-4333-8333-333333333333";
 const ctx = createTenantContextFromVerifiedClaims({
   userId,
   tenantId,
-  role: "MENTOR_OWNER",
+  role: "OWNER",
   sessionId,
 });
 
-describe("F5.1 — colaboradores tenant-scoped", () => {
+describe("F5.1 — profissionais tenant-scoped", () => {
   it("grava somente o hash da senha temporária devolvida uma vez", async () => {
     const { client, calls } = createFakeClient();
 
-    const result = await createCollaborator(client, ctx, {
-      email: "colaborador@example.test",
-      toolKey: "MGH",
+    const result = await createProfessional(client, ctx, {
+      email: "profissional@example.test",
+      grantMgH: false,
     });
 
-    expect(result.record.email).toBe("colaborador@example.test");
-    expect(result.record.role).toBe("MENTEE");
+    expect(result.record.email).toBe("profissional@example.test");
+    expect(result.record.role).toBe("PROFESSIONAL");
     expect(result.temporaryPassword.length).toBeGreaterThan(20);
     const credentialCreate = calls.find(
       (call) => call.kind === "authCredential.create",
@@ -41,19 +41,30 @@ describe("F5.1 — colaboradores tenant-scoped", () => {
     ).toBe(true);
     expect(data.data.mustChangePassword).toBe(true);
     const grantCreate = calls.find((call) => call.kind === "toolGrant.create");
-    expect(grantCreate?.args).toMatchObject({
-      data: {
-        ...tenantScopedWhere(ctx),
-        userId: result.record.id,
-        toolKey: "MGH",
-        active: true,
-      },
-    });
+    expect(grantCreate).toBeUndefined();
     const serialized = JSON.stringify(calls);
     expect(serialized).not.toContain(result.temporaryPassword);
   });
 
-  it("exclui outros MENTOR_OWNER e lê e-mail da credencial global filtrada", async () => {
+  it("concede MGH quando solicitado no cadastro", async () => {
+    const { client, calls } = createFakeClient();
+
+    await createProfessional(client, ctx, {
+      email: "profissional@example.test",
+      grantMgH: true,
+    });
+
+    const grantCreate = calls.find((call) => call.kind === "toolGrant.create");
+    expect(grantCreate?.args).toMatchObject({
+      data: {
+        ...tenantScopedWhere(ctx),
+        toolKey: "MGH",
+        active: true,
+      },
+    });
+  });
+
+  it("lista somente profissionais ativos do tenant e lê e-mail da credencial global", async () => {
     const { client, calls } = createFakeClient({
       delegates: {
         tenantMembership: {
@@ -61,12 +72,12 @@ describe("F5.1 — colaboradores tenant-scoped", () => {
             {
               userId: "aaa",
               active: true,
-              role: "MENTEE",
+              role: "PROFESSIONAL",
             },
             {
               userId: "bbb",
               active: true,
-              role: "MENTOR_OWNER",
+              role: "OWNER",
             },
           ],
         },
@@ -78,8 +89,8 @@ describe("F5.1 — colaboradores tenant-scoped", () => {
       },
     });
 
-    await expect(listCollaborators(client, ctx)).resolves.toEqual([
-      { id: "aaa", email: "membro@example.test", role: "MENTEE" },
+    await expect(listByRole(client, ctx, "PROFESSIONAL")).resolves.toEqual([
+      { id: "aaa", email: "membro@example.test", role: "PROFESSIONAL" },
     ]);
     const membershipArgs = (
       calls.find((call) => call.kind === "tenantMembership.findMany")?.args ??
@@ -88,7 +99,7 @@ describe("F5.1 — colaboradores tenant-scoped", () => {
     expect(membershipArgs.where).toEqual({
       ...tenantScopedWhere(ctx),
       active: true,
-      role: "MENTEE",
+      role: "PROFESSIONAL",
     });
     const credentialArgs = (
       calls.find((call) => call.kind === "authCredential.findMany")?.args ?? {}

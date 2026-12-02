@@ -12,11 +12,12 @@ datasource db {
   schemas  = ["public", "vault"]
 }
 
-/// Papéis da Fase A. MENTOR_ASSISTANT está DEFERIDO e não existe no modelo.
+/// Papéis do sistema (PROD-SYS-001 v0.1). Apenas MENTOR_OWNER, OWNER e
+/// PROFESSIONAL existem. PLATFORM_ADMIN e MENTEE foram revogados.
 enum PhaseARole {
-  PLATFORM_ADMIN
   MENTOR_OWNER
-  MENTEE
+  OWNER
+  PROFESSIONAL
 
   @@schema("public")
 }

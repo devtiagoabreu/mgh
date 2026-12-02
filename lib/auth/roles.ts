@@ -1,11 +1,15 @@
 /**
- * Matriz de papéis da Fase A (PROD-TEN-001).
- * MENTOR_ASSISTANT está DEFERIDO e não existe nesta fase.
+ * Matriz de papéis do sistema (PROD-SYS-001 v0.1).
+ *
+ * Apenas três papéis existem: MENTOR_OWNER (dono/admin do sistema),
+ * OWNER (cliente) e PROFESSIONAL (usuário do workspace do OWNER).
+ * PLATFORM_ADMIN e MENTEE foram revogados. MENTOR_ASSISTANT está DEFERIDO
+ * e não existe nesta fase.
  */
 export const PHASE_A_ROLES = Object.freeze({
-  PLATFORM_ADMIN: "PLATFORM_ADMIN",
   MENTOR_OWNER: "MENTOR_OWNER",
-  MENTEE: "MENTEE",
+  OWNER: "OWNER",
+  PROFESSIONAL: "PROFESSIONAL",
 } as const);
 
 export type PhaseARole =

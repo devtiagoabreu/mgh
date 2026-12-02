@@ -4,9 +4,9 @@ description: Decisão PROD-TEN-001 — SaaS multitenant com mentor como dono do 
 source:
   - "decisão do desenvolvedor — 2026-11-25"
   - "https://alissoncampos.com/ — consultado em 2026-11-26"
-version: 0.2
+version: 0.3
 status: CANONICAL_DECISION
-verified: 2026-11-26
+verified: 2026-12-02
 classification: CONFIDENTIAL
 canonical: true
 ---
@@ -21,24 +21,24 @@ instrumento, sequência, scoring, regras de interpretação ou Fase A.
 
 O MGH será entregue como **SaaS multitenant**. O tenant é o **workspace do
 mentor / programa de mentoria**. O mentor idealizador, **Alisson Campos**, é o
-primeiro dono de tenant (`MENTOR_OWNER`) e o autor do guia didático da Fase A
-(`docs/guia-didatico-fase-a.md`). Sua atuação como mentor de gestores,
-fundador da M2M (Mentoria para Gestores) e criador do GTalk está registrada em
-`https://alissoncampos.com/` (consultado em 26/11/2026). **Tiago de Abreu é o
-desenvolvedor do projeto**, não o mentor. Os mentorados são participantes
-vinculados a exatamente um tenant.
+autor do guia didático da Fase A (`docs/guia-didatico-fase-a.md`) e permanece
+como autoridade metodológica. **Tiago de Abreu é o desenvolvedor do projeto**,
+não o mentor.
+
+O modelo de papéis ativos está definido em `PROD-SYS-001 v0.1`:
+`MENTOR_OWNER` (dono e administrador do sistema), `OWNER` (cliente) e
+`PROFESSIONAL` (usuário do workspace do OWNER).
 
 | Conceito | Mapeamento no produto |
 |----------|------------------------|
-| Tenant | Workspace do mentor ou programa de mentoria |
-| Primeiro tenant | Workspace de Alisson Campos |
-| Usuário dono | `MENTOR_OWNER` (mentor) |
-| Usuário participante | `MENTEE` (mentorado) |
-| Operador interno | `PLATFORM_ADMIN` (suporte/ops da empresa) |
+| Tenant | Workspace de cliente/OWNER, ou tenant de plataforma do MENTOR_OWNER |
+| Usuário dono do sistema | `MENTOR_OWNER` (administrador do sistema, tenant de plataforma) |
+| Usuário cliente | `OWNER` (um tenant próprio por OWNER) |
+| Usuário profissional | `PROFESSIONAL` (cadastrado no workspace do seu OWNER) |
 | Isolamento | Shared database + shared schema + `tenant_id` em toda tabela de negócio |
 
- Futuros mentores recebem tenants independentes. Um mentorado **não** pertence
-a mais de um tenant ao mesmo tempo. Nenhum dado de um tenant pode aparecer
+Futuros OWNERs recebem tenants independentes. Um PROFESSIONAL **não** pertence
+a mais de um workspace ao mesmo tempo. Nenhum dado de um tenant pode aparecer
 para outro, inclusive RAW, respostas, scores, SELF, feedback, RG, convites e
 logs de auditoria.
 
@@ -77,13 +77,13 @@ Conflito entre fontes é `SPECIFICATION CONFLICT`. Nunca resolver silenciosament
 ## 4. Papéis e permissões
 
 Matriz mínima da Fase A. UI esconde botões; **o servidor autoriza**.
+Os papéis ativos são definidos em `PROD-SYS-001 v0.1`.
 
 | Papel | Escopo | Permissões principais | Negado |
 |-------|--------|-----------------------|--------|
-| `PLATFORM_ADMIN` | Entre tenants, apenas operação | Criar/suspender tenant, gerenciar plano, break-glass auditado | Ler RAW individual por padrão; alterar metodologia |
-| `MENTOR_OWNER` | Um tenant | Criar coorte, convocar/remover mentorados, iniciar run versionado, consultar resultados conforme MGH | Editar item/opção/ordem/scoring congelados; ler RAW individual até decisão MGH/Legal |
-| `MENTEE` | Um tenant, apenas seus dados | Aceitar convite, consentir, responder à run atribuída, consultar seu próprio feedback se liberado | Ver outros mentorados; alterar instrumento ou scoring |
-| `MENTOR_ASSISTANT` | Um tenant | **DEFERIDO** — não implementar na Fase A | — |
+| `MENTOR_OWNER` | Tenant de plataforma (global) | Conceder/revogar ferramentas a `OWNERs`; administrar o sistema | Ver RAW individual sem decisão MGH/Legal; alterar metodologia |
+| `OWNER` | Seu tenant próprio | Cadastrar `PROFESSIONALs`; conceder/revogar ferramentas a eles | Ver dados de outro tenant; alterar metodologia |
+| `PROFESSIONAL` | Workspace do seu `OWNER` | Usar ferramentas concedidas (ex.: MGH); responder ao instrumento | Ver outros PROFESSIONALs; alterar instrumento ou scoring |
 
 Regras duras:
 
@@ -178,3 +178,16 @@ O0 com participantes reais e E2E com texto literal.
   26/11/2026.
 - Em caso de conflito entre esta nota e as seções 1–9, prevalecem as seções
   1–9; esta nota apenas documenta a procedência da atribuição.
+
+## 11. Registro de alteração — 02/12/2026 (v0.3)
+
+- Alteração de **modelo de papéis**: `PLATFORM_ADMIN` e `MENTEE` saem do
+  vocabulário ativo. `MENTOR_OWNER` (dono/admin do sistema), `OWNER` (cliente)
+  e `PROFESSIONAL` (usuário do workspace do OWNER) são os únicos papéis.
+- `PROD-SYS-001 v0.1` registra a cadeia de concessão de ferramentas:
+  MENTOR_OWNER → OWNER → PROFESSIONAL; revogação do mentor cascateia.
+- Neon é o único banco operacional.
+- Alisson Campos permanece como mentor/autor do guia didático; o
+  `MENTOR_OWNER` do sistema é `podcasthumanizando@gmail.com`.
+- Nenhuma regra de isolamento, sequência, scoring, interpretação ou Fase A
+  foi alterada.

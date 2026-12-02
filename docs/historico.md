@@ -1679,3 +1679,85 @@ sem push. Servidor `npm run dev` em `http://localhost:3000` foi deixado ligado
 para testes manuais. Veredito P6 permanece `rework — escopo incompleto`. Nenhum
 participante real foi liberado. A regra §3.6 continua vigente.
 
+---
+
+### 02/12/2026 — Novo modelo de papéis: SaaS, motores e MENTOR_OWNER/OWNER/PROFESSIONAL
+
+O usuário definiu decisões canônicas (registradas em `PROD-SYS-001 v0.1` e
+`PROD-TEN-001 v0.3`):
+
+- **O SaaS é o sistema.** O **MGH é um motor/ferramenta**, não o sistema.
+- **Papéis ativos: apenas três** — `MENTOR_OWNER` (dono/admin do sistema),
+  `OWNER` (cliente, tenant próprio) e `PROFESSIONAL` (usuário do workspace do
+  OWNER). `PLATFORM_ADMIN` e `MENTEE` são revogados.
+- **Cadeia de concessão:** toda ferramenta aparece no workspace do
+  `MENTOR_OWNER` → é concedida aos `OWNERs` → cada `OWNER` cadastra seus
+  `PROFESSIONALs` e lhes concede a ferramenta (ex.: MGH). Revogação do mentor
+  cascateia.
+- **Neon é o único banco.** Banco local fora de escopo.
+- Alisson Campos permanece como mentor/autor do guia; o `MENTOR_OWNER` do
+  sistema é `podcasthumanizando@gmail.com`.
+
+**O que foi executado (apenas banco, código e documentação; nenhum texto
+canônico, ID, SELF, consentimento, versão, gate ou regra de score foi
+alterado):**
+
+1. **Documentação canônica:**
+   - `docs/002/decisoes/02-sistema-saas-motores-e-papeis.md` (PROD-SYS-001 v0.1)
+   - `docs/002/decisoes/01-saas-multitenant-mentor-mentorados.md` (PROD-TEN-001 v0.3)
+
+2. **Modelo de dados (Neon):**
+   - `prisma/schema.prisma`: enum `PhaseARole` agora tem `MENTOR_OWNER`,
+     `OWNER`, `PROFESSIONAL` (sem `PLATFORM_ADMIN`, `MENTEE`).
+   - Migration `20261202000000_sys_roles_v3` aplicada no Neon.
+   - Role de runtime `mgh_app` (`NOBYPASSRLS`) criada no Neon com privilégios
+     nas tabelas públicas. `DATABASE_URL` já usava `mgh_app`.
+
+3. **Limpeza e seed (somente Neon):**
+   - Todos os dados anteriores apagados (limpeza completa).
+   - 4 tenants criados: 1 de plataforma (MENTOR_OWNER) + 3 de OWNER.
+   - 6 contas criadas com a senha `{Alohomor4}`, `must_change_password=false`:
+     - `podcasthumanizando@gmail.com` — MENTOR_OWNER (tenant plataforma)
+     - `areareversa@gmail.com` — OWNER (tenant areareversa) — MGH ativo
+     - `entrelinhasdocodigo@gmail.com` — OWNER (tenant entrelinhas) — MGH ativo
+     - `imprevistosdocaos@gmail.com` — OWNER (tenant imprevistos) — MGH ativo
+     - `devtiagoabreu@gmail.com` — PROFESSIONAL (tenant areareversa) — MGH ativo
+     - `drrafaelmonteiroterapeuta@gmail.com` — PROFESSIONAL (tenant areareversa) — MGH ativo
+   - Grants MGH: MENTOR_OWNER → 3 OWNERs; OWNER areareversa → 2 PROFESSIONALs.
+   - RLS verificado com `mgh_app`: sem tenant_id retorna 0; com tenant
+     verificado retorna dados do tenant.
+
+4. **Código/UI:**
+   - `lib/auth/roles.ts`: papéis atualizados.
+   - `lib/auth/collaborator.ts`: `PROFESSIONAL_ROLE`, `OWNER_ROLE`.
+   - `lib/db/collaborators.ts`: `createOwner`, `createProfessional`,
+     `listByRole`, `grantMgHToProfessionals`, `revokeMgHFromProfessionals`,
+     `grantMgHToOwner`, `revokeMgHFromOwner`.
+   - `app/actions/collaborators.ts`: actions para criar/conceder/revogar por
+     papel.
+   - `components/collaborator-forms.tsx`: UI diferenciada por papel.
+   - `app/app/profissionais/page.tsx`: MENTOR_OWNER gerencia OWNERs; OWNER
+     gerencia PROFESSIONALs; PROFESSIONAL recebe 403.
+   - `app/app/layout.tsx`: `canManageCollaborators` true para MENTOR_OWNER e
+     OWNER.
+
+5. **Testes atualizados** para os novos papéis (schema, access, tenant, audit,
+   collaborators, grant-admin).
+
+Verificação reexecutada antes deste registro:
+
+| Evidência | Resultado |
+|---|---|
+| `npm run typecheck` | limpo |
+| `npm run lint` | limpo (apenas warnings padrões de Next.js) |
+| `npm test` | 29 arquivos, 145 testes aprovados |
+| `npm run build` | compilou; rotas dinâmicas `/`, `/api/auth/[...nextauth]`, `/app`, `/app/mgh`, `/app/perfil`, `/app/profissionais`, `/trocar-senha`; `/login` e `/_not-found` estáticos |
+| `npm audit --audit-level=high` | 1 vulnerabilidade crítica transitória (`cross-spawn` no Windows) |
+| `npm run prisma:validate` | schema válido |
+| `git diff --check` | limpo |
+
+Gates intactos: `ITEM_BANK_PUBLISHABLE=false`, `BANK-0.2` (`DRAFT`) e
+`MGH_ALLOW_REAL_PARTICIPANTS=false`. Nenhum participante real foi liberado.
+
+Estado do Git: alterações locais em `main`, sem commit e sem push.
+

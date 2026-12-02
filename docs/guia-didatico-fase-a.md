@@ -99,12 +99,18 @@ usamos apenas `[PLACEHOLDER SINTÉTICO — NÃO CANÔNICO]`.
 
 | Papel | Na prática | Nomes / estado |
 |---|---|---|
-| `Alisson Campos` | **Mentor do projeto e autor deste guia.** Fundador da M2M (Mentoria para Gestores) e criador do GTalk, conforme `https://alissoncampos.com/`. É também o primeiro `MENTOR_OWNER` | — |
+| `Alisson Campos` | **Mentor do projeto e autor deste guia.** Fundador da M2M (Mentoria para Gestores) e criador do GTalk, conforme `https://alissoncampos.com/`. Autoridade metodológica, não é o `MENTOR_OWNER` do sistema | — |
 | `Tiago de Abreu` | **Desenvolvedor do projeto.** Não é o mentor nem o autor deste guia | — |
-| `MENTOR_OWNER` | Dono do workspace (o "espaço" do mentor) | Alisson Campos é o primeiro |
-| `MENTEE` | Mentorado; participante do piloto | Participantes reais **bloqueados** até liberação legal |
-| `PLATFORM_ADMIN` | Administrador da plataforma (`admin_geral`) | Cuida de todos os tenants; operação entre workspaces |
-| `MENTOR_ASSISTANT` | Assistente do mentor | `DEFERIDO` — não implementado |
+| `MENTOR_OWNER` | Dono e administrador do sistema. Concede ferramentas (ex.: MGH) aos clientes (`OWNER`) | `podcasthumanizando@gmail.com` |
+| `OWNER` | Cliente do sistema. Tem um workspace próprio (tenant). Cadastra seus profissionais e concede ferramentas a eles | `areareversa@gmail.com`, `entrelinhasdocodigo@gmail.com`, `imprevistosdocaos@gmail.com` |
+| `PROFESSIONAL` | Usuário cadastrado no workspace de um cliente. Responde aos instrumentos (ex.: MGH) | `devtiagoabreu@gmail.com`, `drrafaelmonteiroterapeuta@gmail.com` |
+
+**Regras:**
+- Só existem esses três papéis. Não há `PLATFORM_ADMIN`, `MENTEE` nem `MENTOR_ASSISTANT`.
+- Toda ferramenta criada aparece no workspace do `MENTOR_OWNER`, que a concede aos `OWNERs`.
+- Cada `OWNER` cadastra seus `PROFESSIONALs` e lhes concede o acesso às ferramentas.
+- Revogação do `MENTOR_OWNER` cancela o acesso de todos os `PROFESSIONALs` daquele `OWNER`.
+- Participantes reais **bloqueados** até liberação legal.
 
 **Regra humana central:** toda decisão que afeta uma pessoa ou encerra uma
 etapa carrega **nome de quem decidiu, data e justificativa escrita**.
@@ -605,15 +611,49 @@ estimativa ou bloqueio.
 
 ### Atualização operacional de 01/12/2026
 
-O modelo de papéis ficou claro para todos: o `PLATFORM_ADMIN` (`admin_geral`)
-cuida de todos os tenants; o `MENTOR_OWNER` é o dono de cada workspace e é quem
-concede instrumentos; o `MENTEE` é o profissional que recebe o acesso.
-
 Foi decidido conceder o instrumento **MGH a todos os usuários ativos de todos
 os tenants**, nos dois bancos (PostgreSQL local `.env.local` e Neon `.env`).
 Resultado: todos os usuários de todos os workspaces agora têm MGH ativo
 (`sem_MGH = 0` em ambos os bancos). Nenhum participante real foi liberado,
 nenhuma resposta foi salva e nenhum score foi calculado.
+
+Também foi corrigido o erro 500 que aparecia quando alguém sem permissão
+tentava abrir a tela de **Profissionais**. Agora essa tela responde 403
+("Acesso negado") com uma mensagem própria, em vez de mostrar uma página
+de erro quebrada. Isso não muda quem pode ou não entrar — apenas mostra
+um aviso claro em vez de quebrar a tela.
+
+### Atualização operacional de 02/12/2026 — Novo modelo de papéis
+
+O modelo de papéis foi revisado para ficar bem claro:
+
+- **O SaaS é o sistema.** O **MGH é um motor/ferramenta** que roda dentro do
+  SaaS — não é o sistema.
+- **Três papéis apenas:** `MENTOR_OWNER` (dono/admin do sistema),
+  `OWNER` (cliente, workspace próprio) e `PROFESSIONAL` (usuário do workspace
+  do OWNER). Não existe `PLATFORM_ADMIN`, `MENTEE` nem `MENTOR_ASSISTANT`.
+- **Cadeia de concessão:** toda ferramenta aparece no workspace do
+  `MENTOR_OWNER`, que a concede aos `OWNERs`. Cada `OWNER` cadastra seus
+  `PROFESSIONALs` e lhes concede o acesso às ferramentas (ex.: MGH).
+- A revogação do `MENTOR_OWNER` cancela o acesso de todos os
+  `PROFESSIONALs` daquele `OWNER`.
+- Neon é o único banco operacional. Banco local não faz mais parte do escopo.
+
+Foi decidido conceder o instrumento **MGH a todos os usuários ativos de todos
+os tenants**, no Neon:
+
+| E-mail | Papel | MGH | Senha |
+|---|---|---|---|
+| `podcasthumanizando@gmail.com` | MENTOR_OWNER | ❌ (ele concede, não recebe) | `{Alohomor4}` |
+| `areareversa@gmail.com` | OWNER | ✅ | `{Alohomor4}` |
+| `entrelinhasdocodigo@gmail.com` | OWNER | ✅ | `{Alohomor4}` |
+| `imprevistosdocaos@gmail.com` | OWNER | ✅ | `{Alohomor4}` |
+| `devtiagoabreu@gmail.com` | PROFESSIONAL (workspace de areareversa) | ✅ | `{Alohomor4}` |
+| `drrafaelmonteiroterapeuta@gmail.com` | PROFESSIONAL (workspace de areareversa) | ✅ | `{Alohomor4}` |
+
+Todas as contas têm `must_change_password = false` (login imediato). Nenhum
+participante real foi liberado, nenhuma resposta foi salva e nenhum score foi
+calculado.
 
 Também foi corrigido o erro 500 que aparecia quando alguém sem permissão
 tentava abrir a tela de **Profissionais**. Agora essa tela responde 403

@@ -38,7 +38,7 @@ async function main(): Promise<void> {
   const ctx = createTenantContextFromVerifiedClaims({
     userId: USER_ID,
     tenantId: TENANT_ID,
-    role: "PLATFORM_ADMIN",
+    role: "MENTOR_OWNER",
     sessionId: SESSION_ID,
   });
 

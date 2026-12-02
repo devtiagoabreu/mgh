@@ -1,10 +1,10 @@
 import type { PhaseARole } from "./roles";
 
-/**
- * Colaborador cadastrado pelo MENTOR_OWNER. O papel é o mesmo do participante:
- * não existe papel novo para colaborador na Fase A.
- */
-export const COLLABORATOR_ROLE: PhaseARole = "MENTEE";
+/** Papel de quem é cadastrado dentro de um workspace de OWNER. */
+export const PROFESSIONAL_ROLE: PhaseARole = "PROFESSIONAL";
+
+/** Papel de cliente com tenant próprio. */
+export const OWNER_ROLE: PhaseARole = "OWNER";
 
 /** MENSAGEM UI: não é texto canônico do instrumento. */
 export const TEMPORARY_PASSWORD_NOTICE =

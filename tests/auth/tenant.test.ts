@@ -48,7 +48,7 @@ describe("Fase A — contrato de tenant", () => {
     const ctx = createTenantContextFromVerifiedClaims({
       userId,
       tenantId,
-      role: "MENTEE",
+      role: "PROFESSIONAL",
       sessionId,
     });
 
@@ -57,10 +57,12 @@ describe("Fase A — contrato de tenant", () => {
     ).toThrow("TENANT_MISMATCH");
   });
 
-  it("reconhece somente os papéis da Fase A", () => {
-    expect(isPhaseARole("PLATFORM_ADMIN")).toBe(true);
+  it("reconhece somente os papéis do sistema", () => {
     expect(isPhaseARole("MENTOR_OWNER")).toBe(true);
-    expect(isPhaseARole("MENTEE")).toBe(true);
+    expect(isPhaseARole("OWNER")).toBe(true);
+    expect(isPhaseARole("PROFESSIONAL")).toBe(true);
+    expect(isPhaseARole("PLATFORM_ADMIN")).toBe(false);
+    expect(isPhaseARole("MENTEE")).toBe(false);
     expect(isPhaseARole("MENTOR_ASSISTANT")).toBe(false);
     expect(() => assertPhaseARole("ADMIN")).toThrow("FORBIDDEN_ROLE");
   });

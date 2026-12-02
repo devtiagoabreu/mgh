@@ -137,9 +137,11 @@ describe("P1/P2 — schema tenant-scoped", () => {
 
   it("mantém apenas os papéis da Fase A e nenhum MENTOR_ASSISTANT", () => {
     const roleEnum = schema.match(/enum PhaseARole\s*\{([\s\S]*?)\}/)?.[1] ?? "";
-    expect(roleEnum).toContain("PLATFORM_ADMIN");
     expect(roleEnum).toContain("MENTOR_OWNER");
-    expect(roleEnum).toContain("MENTEE");
+    expect(roleEnum).toContain("OWNER");
+    expect(roleEnum).toContain("PROFESSIONAL");
+    expect(roleEnum).not.toContain("PLATFORM_ADMIN");
+    expect(roleEnum).not.toContain("MENTEE");
     expect(roleEnum).not.toContain("MENTOR_ASSISTANT");
     const executableSchema = schema
       .split("\n")

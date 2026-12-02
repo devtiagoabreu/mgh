@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createTenantContextFromVerifiedClaims } from "../../lib/auth/tenant";
 import {
-  grantToolToCollaborators,
-  revokeToolFromAllCollaborators,
+  grantMgHToProfessionals,
+  revokeMgHFromProfessionals,
 } from "../../lib/db/collaborators";
 import { tenantScopedWhere } from "../../lib/db/context";
 import { createFakeClient } from "../data/fakes";
@@ -13,13 +13,13 @@ const sessionId = "33333333-3333-4333-8333-333333333333";
 const ctx = createTenantContextFromVerifiedClaims({
   userId,
   tenantId,
-  role: "MENTOR_OWNER",
+  role: "OWNER",
   sessionId,
 });
 
-const collaborators = [
-  { userId: "aaa", active: true, role: "MENTEE" },
-  { userId: "bbb", active: true, role: "MENTEE" },
+const professionals = [
+  { userId: "aaa", active: true, role: "PROFESSIONAL" },
+  { userId: "bbb", active: true, role: "PROFESSIONAL" },
 ];
 
 const credentials = [
@@ -30,14 +30,14 @@ const credentials = [
 function memberClient() {
   return createFakeClient({
     delegates: {
-      tenantMembership: { findMany: async () => collaborators },
+      tenantMembership: { findMany: async () => professionals },
       authCredential: { findMany: async () => credentials },
     },
   });
 }
 
-describe("F5.1 — concessão e revogação tenant-scoped", () => {
-  it("concede MGH aos colaboradores ativos sem duplicar grants", async () => {
+describe("F5.1 — concessão e revogação de MGH a profissionais", () => {
+  it("concede MGH aos profissionais ativos sem duplicar grants", async () => {
     const { client, calls } = memberClient();
     const surface = client as unknown as Record<string, unknown>;
     let existing = 0;
@@ -50,7 +50,7 @@ describe("F5.1 — concessão e revogação tenant-scoped", () => {
       },
     };
 
-    await expect(grantToolToCollaborators(client, ctx, "MGH")).resolves.toBe(1);
+    await expect(grantMgHToProfessionals(client, ctx)).resolves.toBe(1);
     const lookup = calls.find((call) => call.kind === "toolGrant.findFirst");
     expect(lookup?.args).toMatchObject({
       where: { ...tenantScopedWhere(ctx), userId: "aaa", toolKey: "MGH" },
@@ -67,12 +67,10 @@ describe("F5.1 — concessão e revogação tenant-scoped", () => {
     });
   });
 
-  it("revoga somente grants ativos dos colaboradores do tenant", async () => {
+  it("revoga somente grants ativos dos profissionais do tenant", async () => {
     const { client, calls } = memberClient();
 
-    await expect(
-      revokeToolFromAllCollaborators(client, ctx, "MGH"),
-    ).resolves.toBe(1);
+    await expect(revokeMgHFromProfessionals(client, ctx)).resolves.toBe(1);
     const update = calls.find((call) => call.kind === "toolGrant.updateMany");
     expect(update?.args).toEqual({
       where: {
@@ -96,7 +94,7 @@ describe("F5.1 — concessão e revogação tenant-scoped", () => {
       },
     };
 
-    await expect(grantToolToCollaborators(client, ctx, "MGH")).resolves.toBe(2);
+    await expect(grantMgHToProfessionals(client, ctx)).resolves.toBe(2);
     const creates = calls.filter((call) => call.kind === "toolGrant.create");
     expect(creates).toHaveLength(0);
     const updates = calls.filter((call) => call.kind === "toolGrant.update");

@@ -93,8 +93,9 @@ Ela é uma convenção deste documento, não uma regra da metodologia MGH™.
 | F4.1 — dashboard operacional, KPIs reais e nav ocultável | commit neste ciclo | 971 + 107 | ≈ 21 h |
 | F5 — plano, coortes e membros sintéticos, DAL de leitura | `f62b096` + `d6f0605` + `cfb6b38` | 782 + 309 | ≈ 18 h |
 | F6.1 — MGH para todos os usuários + correção 403 em `/app/profissionais` | sem commit | ~30 + ~60 | ≈ 1 h 45 min |
+| F6.2 — Novo modelo de papéis MENTOR_OWNER/OWNER/PROFESSIONAL + cadeia de concessão + seed 6 contas no Neon | sem commit | ~260 + ~40 | ≈ 5 h |
 
-**Total estimado das features publicadas e em preparação:** ≈ 372 h 15 min.
+**Total estimado das features publicadas e em preparação:** ≈ 377 h 15 min.
 O total foi revisado neste ciclo: a estimativa anterior da F5.1 estava
 subestimada, o registro documental `6aa0638` ainda não estava somado e a F5
 entrou com ≈ 18 h. Ele é a soma das estimativas acima; não é tempo medido.

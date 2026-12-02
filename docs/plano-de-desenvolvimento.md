@@ -75,12 +75,14 @@ participante real foi liberado.
 - IA fora da Fase A: sem scoring, sem interpretação, sem classificação.
 - Onda 0 não gera relatório nem perfil ao participante: confirmação neutra.
 
-### 2.2 Arquitetura (`PROD-TEN-001`)
+### 2.2 Arquitetura (`PROD-TEN-001` / `PROD-SYS-001`)
 
-- SaaS multitenant; tenant = workspace do mentor/programa.
-- Primeiro `MENTOR_OWNER`: Alisson Campos. Mentorados: `MENTEE`.
-- Papéis: `PLATFORM_ADMIN`, `MENTOR_OWNER`, `MENTEE`.
-  `MENTOR_ASSISTANT = DEFERIDO` — não implementar.
+- SaaS multitenant; tenant = workspace do cliente/OWNER ou tenant de plataforma do MENTOR_OWNER.
+- `MENTOR_OWNER`: dono/admin do sistema (tenant de plataforma). `OWNER`: cliente (tenant próprio).
+- `PROFESSIONAL`: usuário do workspace do OWNER.
+- `PROD-SYS-001 v0.1`: SaaS como sistema, MGH como motor/ferramenta, cadeia de concessão MENTOR_OWNER → OWNER → PROFESSIONAL.
+- `PLATFORM_ADMIN` e `MENTEE` revogados (não existem mais).
+- `MENTOR_ASSISTANT = DEFERIDO` — não implementar.
 - Shared DB + shared schema + `tenant_id`; RLS `ENABLE + FORCE`.
 - `tenantId` somente de sessão/JWT verificada. Nunca de header, query, body ou
   parâmetro de rota. Falha fechada.
@@ -131,6 +133,7 @@ metodologia, gates, textos canônicos nem o plano P0–P7 abaixo.
 | F5 | Cadastros sintéticos de tenant, membros e coorte; planos sem cobrança | Concluída e publicada em `main` (`f62b096`, `d6f0605`, `cfb6b38`) |
 | F6 | MGH em governança: sem score, KPIs D/I/S/C, agregados ou respostas individuais | Não iniciada |
 | F6.1 | MGH concedido a todos os usuários ativos de todos os tenants (local + Neon) e correção de acesso negado em `/app/profissionais` (500 → 403) | Concluído localmente, sem commit nem push |
+| F6.2 | Novo modelo de papéis (PROD-SYS-001 v0.1 / PROD-TEN-001 v0.3): MENTOR_OWNER (admin do sistema), OWNER (cliente, tenant próprio), PROFESSIONAL (usuário do workspace do OWNER); cadeia de concessão MENTOR_OWNER → OWner → PROFESSIONAL; Neon único banco; 6 contas criadas com senha `{Alohomor4}` | Concluído no Neon, sem commit nem push |
 
 ---
 
@@ -372,6 +375,7 @@ sobreposição, usar worktrees (`git-worktrees`) e integrar por branch.
 | 2026-11-27 (22) | F5.1 aprovada para cadastro de profissionais (`MENTEE`), concessão tenant-scoped de instrumentos com catálogo inicial apenas `MGH`, e troca obrigatória de senha. Correção registrada: colaboradores são participantes dos instrumentos concedidos. Score e persistência de respostas permanecem bloqueados por falta de matriz canônica; gates inalterados. Plano em `docs/plano-colaboradores-e-grants.md`. |
 | 2026-11-27 (23) | F5.1 implementada parcialmente: schema/migration RLS, DAL, auth `mustChangePassword`, `/trocar-senha`, `/app/profissionais`, grants condicionando navegação/card/rota MGH. Migration aplicada em local e Neon (regra local+Neon). Correção RLS-read aplicada. Verificação automatizada verde (24 arquivos/115 testes). E2E limpo do zero pós-fix pendente; evidência `docs/evidencias/f5-1.md` status `PARTIAL`. |
 | 2026-11-29 (24) | Fase 0 concluída: E2E limpo da F5.1 com 31/31 asserções, cookie de teste mintado sem ler senha do owner, reconcessão corrigida por reativação da linha inativa e role de runtime do Neon com privilégios mínimos de leitura/escrita. Evidência `docs/evidencias/f5-1.md` passou a `VALIDATED`. Commit e push autorizados neste ciclo. |
+| 2026-12-02 (25) | Novo modelo de papéis canônico (PROD-SYS-001 v0.1 / PROD-TEN-001 v0.3): SaaS como sistema, MGH como motor/ferramenta, papéis MENTOR_OWNER/OWNER/PROFESSIONAL, cadeia de concessão MENTOR_OWNER → OWNER → PROFESSIONAL, Neon único banco, 6 contas criadas com senha `{Alohomor4}` e grants MGH. Schema enum alterado, migration aplicada no Neon, role `mgh_app` criada, código/UI refatorados, testes atualizados (145 aprovados), build limpo. Commit e push pendentes de autorização. |
 
 ---
 

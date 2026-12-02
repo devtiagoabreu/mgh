@@ -1,13 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { COLLABORATOR_ROLE } from "../auth/collaborator";
 import { hashPassword } from "../auth/password";
 import type { VerifiedTenantContext } from "../auth/tenant";
 import { tenantScopedData, tenantScopedWhere } from "./context";
 import type { TenantDbClient } from "./types";
-import {
-  assertWorkspaceToolKey,
-  type WorkspaceToolKey,
-} from "../tools/catalog";
+
 
 export interface CollaboratorRecord {
   readonly id: string;
@@ -21,19 +17,80 @@ export function generateTemporaryPassword(): string {
 }
 
 /**
- * Cria usuário, associação e grant no tenant verificado. A credencial global
- * é gravada depois, fora da transação tenant. Senha em claro existe apenas no
- * retorno, para exibição única na resposta.
+ * Cria um OWNER em seu próprio tenant. Chamado pelo MENTOR_OWNER (tenant de
+ * plataforma). O novo tenant fica isolado; o OWNER é o único usuário dele.
+ * A credencial global é gravada depois, fora da transação tenant.
  */
-export async function createCollaborator(
+export async function createOwner(
+  db: TenantDbClient,
+  ctx: VerifiedTenantContext,
+  input: { readonly email: string },
+): Promise<{ record: CollaboratorRecord; tenantId: string; temporaryPassword: string }> {
+  const temporaryPassword = generateTemporaryPassword();
+  const passwordHash = hashPassword(temporaryPassword);
+  const tenantId = randomUUID();
+  const userId = randomUUID();
+  const now = new Date();
+
+  // Cria o tenant do OWNER (fora do escopo RLS do chamador, mas com BYPASSRLS
+  // do service role ou com tenant do MENTOR_OWNER definido).
+  await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT set_config('app.current_tenant_id', ${ctx.tenantId}, true)`;
+    await tx.tenant.create({
+      data: { id: tenantId, tenantId },
+    });
+    await tx.user.create({
+      data: tenantScopedData(ctx, {
+        id: userId,
+        createdAt: now,
+        updatedAt: now,
+        deletedAt: null,
+      }),
+    });
+    await tx.tenantMembership.create({
+      data: tenantScopedData(ctx, {
+        id: randomUUID(),
+        userId,
+        role: "OWNER",
+        active: true,
+        createdAt: now,
+        updatedAt: now,
+      }),
+    });
+  });
+
+  // auth_credentials é global: não há RLS e não entra na transação tenant.
+  await db.authCredential.create({
+    data: {
+      id: randomUUID(),
+      email: input.email,
+      passwordHash,
+      userId,
+      tenantId,
+      active: true,
+      mustChangePassword: true,
+    },
+  });
+
+  return {
+    record: { id: userId, email: input.email, role: "OWNER" },
+    tenantId,
+    temporaryPassword,
+  };
+}
+
+/**
+ * Cria um PROFESSIONAL no tenant do OWNER chamador. Concede MGH ao
+ * PROFESSIONAL se `grantMgH` for true.
+ */
+export async function createProfessional(
   db: TenantDbClient,
   ctx: VerifiedTenantContext,
   input: {
     readonly email: string;
-    readonly toolKey: WorkspaceToolKey;
+    readonly grantMgH?: boolean;
   },
 ): Promise<{ record: CollaboratorRecord; temporaryPassword: string }> {
-  const toolKey = assertWorkspaceToolKey(input.toolKey);
   const temporaryPassword = generateTemporaryPassword();
   const passwordHash = hashPassword(temporaryPassword);
   const userId = randomUUID();
@@ -53,27 +110,29 @@ export async function createCollaborator(
       data: tenantScopedData(ctx, {
         id: randomUUID(),
         userId,
-        role: COLLABORATOR_ROLE,
+        role: "PROFESSIONAL",
         active: true,
         createdAt: now,
         updatedAt: now,
       }),
     });
-    await tx.toolGrant.create({
-      data: tenantScopedData(ctx, {
-        id: randomUUID(),
-        userId,
-        toolKey,
-        active: true,
-        createdAt: now,
-        updatedAt: now,
-      }),
-    });
+    if (input.grantMgH) {
+      await tx.toolGrant.create({
+        data: tenantScopedData(ctx, {
+          id: randomUUID(),
+          userId,
+          toolKey: "MGH",
+          active: true,
+          createdAt: now,
+          updatedAt: now,
+        }),
+      });
+    }
   });
 
-  // auth_credentials é global: não há RLS e não entra na transação tenant.
   await db.authCredential.create({
     data: {
+      id: randomUUID(),
       email: input.email,
       passwordHash,
       userId,
@@ -84,14 +143,18 @@ export async function createCollaborator(
   });
 
   return {
-    record: { id: userId, email: input.email, role: "MENTEE" },
+    record: { id: userId, email: input.email, role: "PROFESSIONAL" },
     temporaryPassword,
   };
 }
 
-export async function listCollaborators(
+/**
+ * Lista usuários de um papel específico no tenant verificado.
+ */
+export async function listByRole(
   db: TenantDbClient,
   ctx: VerifiedTenantContext,
+  role: "OWNER" | "PROFESSIONAL" | "MENTOR_OWNER",
 ): Promise<CollaboratorRecord[]> {
   const rows = await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT set_config('app.current_tenant_id', ${ctx.tenantId}, true)`;
@@ -99,26 +162,17 @@ export async function listCollaborators(
       where: {
         ...tenantScopedWhere(ctx),
         active: true,
-        role: COLLABORATOR_ROLE,
+        role,
       },
       orderBy: { userId: "asc" },
     });
-  });
-  const userIds = rows.flatMap((row) => {
-    const membership = row as { active?: unknown; role?: unknown; userId?: unknown };
-    if (
-      membership.active !== true ||
-      membership.role !== COLLABORATOR_ROLE ||
-      typeof membership.userId !== "string"
-    ) {
-      return [];
-    }
-    return [membership.userId];
-  });
+  }) as { userId: string; active: boolean; role: string }[];
+
+  const userIds = rows
+    .filter((r) => r.active === true && r.role === role)
+    .map((r) => r.userId);
   if (userIds.length === 0) return [];
 
-  // E-mail fica na credencial global; a leitura é filtrada pelo tenant
-  // verificado e pelos usuários já selecionados por RLS.
   const credentials = await db.authCredential.findMany({
     where: {
       userId: { in: userIds },
@@ -137,30 +191,26 @@ export async function listCollaborators(
   return userIds.flatMap((userId) => {
     const email = emailByUser.get(userId);
     return email
-      ? [{ id: userId, email, role: COLLABORATOR_ROLE } as CollaboratorRecord]
+      ? [{ id: userId, email, role }]
       : [];
   });
 }
 
-/** Concede a todos os colaboradores ativos exceto outros MENTOR_OWNER. */
-export async function grantToolToCollaborators(
+/** Concede MGH a todos os PROFESSIONALs ativos do tenant verificado. */
+export async function grantMgHToProfessionals(
   db: TenantDbClient,
   ctx: VerifiedTenantContext,
-  toolKey: WorkspaceToolKey,
 ): Promise<number> {
-  assertWorkspaceToolKey(toolKey);
-  const collaborators = await listCollaborators(db, ctx);
+  const professionals = await listByRole(db, ctx, "PROFESSIONAL");
   let grants = 0;
   await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT set_config('app.current_tenant_id', ${ctx.tenantId}, true)`;
-    for (const collaborator of collaborators) {
-      // A unique constraint é (tenantId, userId, toolKey): após revogação a
-      // linha permanece inativa. Reativar evita violar a constraint ao criar.
+    for (const professional of professionals) {
       const existing = (await tx.toolGrant.findFirst({
         where: {
           ...tenantScopedWhere(ctx),
-          userId: collaborator.id,
-          toolKey,
+          userId: professional.id,
+          toolKey: "MGH",
         },
         select: { id: true, active: true },
       })) as { id?: unknown; active?: unknown } | null;
@@ -174,8 +224,8 @@ export async function grantToolToCollaborators(
         await tx.toolGrant.create({
           data: tenantScopedData(ctx, {
             id: randomUUID(),
-            userId: collaborator.id,
-            toolKey,
+            userId: professional.id,
+            toolKey: "MGH",
             active: true,
             createdAt: new Date(),
             updatedAt: new Date(),
@@ -188,25 +238,81 @@ export async function grantToolToCollaborators(
   return grants;
 }
 
-export async function revokeToolFromAllCollaborators(
+/** Revoga MGH de todos os PROFESSIONALs ativos do tenant verificado. */
+export async function revokeMgHFromProfessionals(
   db: TenantDbClient,
   ctx: VerifiedTenantContext,
-  toolKey: WorkspaceToolKey,
 ): Promise<number> {
-  assertWorkspaceToolKey(toolKey);
-  const collaborators = await listCollaborators(db, ctx);
-  if (collaborators.length === 0) return 0;
+  const professionals = await listByRole(db, ctx, "PROFESSIONAL");
+  if (professionals.length === 0) return 0;
   return db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT set_config('app.current_tenant_id', ${ctx.tenantId}, true)`;
     const result = await tx.toolGrant.updateMany({
       where: {
         ...tenantScopedWhere(ctx),
-        userId: { in: collaborators.map((item) => item.id) },
-        toolKey,
+        userId: { in: professionals.map((item) => item.id) },
+        toolKey: "MGH",
         active: true,
       },
       data: { active: false, updatedAt: new Date() },
     });
     return (result as { count?: number }).count ?? 0;
+  });
+}
+
+/** Concede MGH a um OWNER específico (chamado pelo MENTOR_OWNER). */
+export async function grantMgHToOwner(
+  db: TenantDbClient,
+  ctx: VerifiedTenantContext,
+  ownerUserId: string,
+): Promise<void> {
+  await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT set_config('app.current_tenant_id', ${ctx.tenantId}, true)`;
+    const existing = (await tx.toolGrant.findFirst({
+      where: {
+        ...tenantScopedWhere(ctx),
+        userId: ownerUserId,
+        toolKey: "MGH",
+      },
+      select: { id: true, active: true },
+    })) as { id?: unknown; active?: unknown } | null;
+    if (existing?.active === true) return;
+    if (typeof existing?.id === "string") {
+      await tx.toolGrant.update({
+        where: { ...tenantScopedWhere(ctx), id: existing.id },
+        data: { active: true, updatedAt: new Date() },
+      });
+    } else {
+      await tx.toolGrant.create({
+        data: tenantScopedData(ctx, {
+          id: randomUUID(),
+          userId: ownerUserId,
+          toolKey: "MGH",
+          active: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        }),
+      });
+    }
+  });
+}
+
+/** Revoga MGH de um OWNER específico (chamado pelo MENTOR_OWNER). */
+export async function revokeMgHFromOwner(
+  db: TenantDbClient,
+  ctx: VerifiedTenantContext,
+  ownerUserId: string,
+): Promise<void> {
+  await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT set_config('app.current_tenant_id', ${ctx.tenantId}, true)`;
+    await tx.toolGrant.updateMany({
+      where: {
+        ...tenantScopedWhere(ctx),
+        userId: ownerUserId,
+        toolKey: "MGH",
+        active: true,
+      },
+      data: { active: false, updatedAt: new Date() },
+    });
   });
 }

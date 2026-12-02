@@ -25,7 +25,9 @@ export default async function WorkspaceLayout({
   return (
     <div className="mgh-workspace">
       <WorkspaceNav
-        canManageCollaborators={context.role === "MENTOR_OWNER"}
+        canManageCollaborators={
+          context.role === "MENTOR_OWNER" || context.role === "OWNER"
+        }
         hasMghGrant={grants.includes("MGH")}
       />
       <div className="mgh-workspace__content">{children}</div>
