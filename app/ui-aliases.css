@@ -1,0 +1,66 @@
+/*
+ * MGH — aliases de tema para Tailwind CSS 4.
+ *
+ * Mapeia tokens Tailwind para os tokens semânticos do MGH (--mgh-color-*,
+ * --mgh-space-*, --mgh-radius-*), que já são theme-aware: valor P6 em
+ * :root (claro) e sobrescritos por app/mgh-ds-v1.css quando
+ * data-ds="mgh-v1" está presente. Nenhum valor é duplicado nem inventado.
+ */
+
+@custom-variant dark (&:where([data-ds="mgh-v1"], [data-ds="mgh-v1"] *));
+
+@theme inline {
+  /* Cores — mapeiam para tokens semânticos P6 (tema-aware) */
+  --color-primary: var(--mgh-color-action-bg);
+  --color-primary-hover: var(--mgh-color-action-hover-bg);
+  --color-primary-fg: var(--mgh-color-action-fg);
+  --color-surface: var(--mgh-color-surface);
+  --color-surface-raised: var(--mgh-color-surface-raised);
+  --color-surface-sunken: var(--mgh-color-surface-sunken);
+  --color-text: var(--mgh-color-text);
+  --color-text-muted: var(--mgh-color-text-muted);
+  --color-border: var(--mgh-color-border);
+  --color-border-subtle: var(--mgh-color-border-subtle);
+  --color-focus: var(--mgh-color-focus);
+  --color-selection-bg: var(--mgh-color-selection-bg);
+  --color-selection-border: var(--mgh-color-selection-border);
+  --color-danger-bg: var(--mgh-color-danger-bg);
+  --color-danger-fg: var(--mgh-color-danger-fg);
+  --color-danger-border: var(--mgh-color-danger-border);
+  --color-positive-fg: var(--mgh-color-positive-fg);
+  --color-caution-fg: var(--mgh-color-caution-fg);
+  --color-skeleton: var(--mgh-color-skeleton);
+
+  /* Espaçamento */
+  --space-1: var(--mgh-space-1);
+  --space-2: var(--mgh-space-2);
+  --space-3: var(--mgh-space-3);
+  --space-4: var(--mgh-space-4);
+  --space-6: var(--mgh-space-6);
+  --space-8: var(--mgh-space-8);
+  --space-12: var(--mgh-space-12);
+  --space-16: var(--mgh-space-16);
+
+  /* Tipografia (tamanhos herdados dos tokens P6; família vem de next/font) */
+  --font-sans: var(--font-inter);
+  --font-body: var(--mgh-font-body);
+  --font-h1: var(--mgh-font-h1);
+  --font-h2: var(--mgh-font-h2);
+  --font-h3: var(--mgh-font-h3);
+  --font-label: var(--mgh-font-label);
+  --font-caption: var(--mgh-font-caption);
+  --leading-body: var(--mgh-leading-body);
+  --leading-tight: var(--mgh-leading-tight);
+
+  /* Raio */
+  --radius-control: var(--mgh-radius-control);
+  --radius-card: var(--mgh-radius-card);
+  --radius-panel: var(--mgh-radius-panel);
+  --radius-full: var(--mgh-radius-full);
+
+  /* Sombra e movimento */
+  --shadow-rest: var(--mgh-shadow-rest);
+  --shadow-elevated: var(--mgh-shadow-elevated);
+  --motion-fast: var(--mgh-motion-fast);
+  --motion-medium: var(--mgh-motion-medium);
+}

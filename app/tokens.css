@@ -1,0 +1,189 @@
+/*
+ * MGH — camada primitiva de tokens (P6).
+ *
+ * Extraída de app/globals.css sem alterar valor. É a fonte única de valores
+ * crus; componentes consomem apenas tokens semânticos/de componente via var().
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Paleta neutra */
+  --mgh-primitive-color-n-0: oklch(0.995 0.002 250);
+  --mgh-primitive-color-n-50: oklch(0.985 0.003 250);
+  --mgh-primitive-color-n-100: oklch(0.965 0.005 250);
+  --mgh-primitive-color-n-200: oklch(0.925 0.006 250);
+  --mgh-primitive-color-n-300: oklch(0.86 0.008 250);
+  --mgh-primitive-color-n-400: oklch(0.75 0.012 250);
+  --mgh-primitive-color-n-500: oklch(0.64 0.015 250);
+  --mgh-primitive-color-n-600: oklch(0.52 0.018 250);
+  --mgh-primitive-color-n-700: oklch(0.42 0.018 250);
+  --mgh-primitive-color-n-800: oklch(0.31 0.018 250);
+  --mgh-primitive-color-n-900: oklch(0.24 0.016 250);
+  --mgh-primitive-color-n-950: oklch(0.18 0.015 250);
+
+  /* Acento */
+  --mgh-primitive-color-accent-50: oklch(0.97 0.02 255);
+  --mgh-primitive-color-accent-200: oklch(0.88 0.08 255);
+  --mgh-primitive-color-accent-400: oklch(0.74 0.14 255);
+  --mgh-primitive-color-accent-600: oklch(0.56 0.17 255);
+  --mgh-primitive-color-accent-700: oklch(0.48 0.16 255);
+  --mgh-primitive-color-accent-800: oklch(0.4 0.13 255);
+
+  /* Semântico de estado */
+  --mgh-primitive-color-danger-50: oklch(0.97 0.02 25);
+  --mgh-primitive-color-danger-300: oklch(0.8 0.13 25);
+  --mgh-primitive-color-danger-600: oklch(0.58 0.19 25);
+  --mgh-primitive-color-danger-700: oklch(0.48 0.17 25);
+
+  --mgh-primitive-color-positive-300: oklch(0.82 0.12 155);
+  --mgh-primitive-color-positive-700: oklch(0.48 0.11 155);
+
+  --mgh-primitive-color-caution-300: oklch(0.85 0.11 75);
+  --mgh-primitive-color-caution-700: oklch(0.52 0.12 75);
+
+  /* Espaçamento (4px base): 1 / 2 / 3 / 4 / 6 / 8 / 12 / 16 */
+  --mgh-primitive-space-1: 0.25rem;
+  --mgh-primitive-space-2: 0.5rem;
+  --mgh-primitive-space-3: 0.75rem;
+  --mgh-primitive-space-4: 1rem;
+  --mgh-primitive-space-6: 1.5rem;
+  --mgh-primitive-space-8: 2rem;
+  --mgh-primitive-space-12: 3rem;
+  --mgh-primitive-space-16: 4rem;
+
+  /* Tipografia */
+  --mgh-primitive-font-caption: 0.8125rem;
+  --mgh-primitive-font-label: 0.875rem;
+  --mgh-primitive-font-body: 1rem;
+  --mgh-primitive-font-h3: 1.125rem;
+  --mgh-primitive-font-h2: 1.5rem;
+  --mgh-primitive-font-h1: 2rem;
+  --mgh-primitive-font-display: 3rem;
+  --mgh-primitive-weight-regular: 400;
+  --mgh-primitive-weight-medium: 500;
+  --mgh-primitive-weight-bold: 700;
+  --mgh-primitive-leading-body: 1.5;
+  --mgh-primitive-leading-tight: 1.15;
+
+  /* Raio */
+  --mgh-primitive-radius-1: 4px;
+  --mgh-primitive-radius-2: 8px;
+  --mgh-primitive-radius-3: 12px;
+  --mgh-primitive-radius-full: 9999px;
+
+  /* Sombra */
+  --mgh-primitive-shadow-1: 0 1px 2px oklch(0.2 0 0 / 0.12);
+  --mgh-primitive-shadow-2: 0 12px 32px oklch(0.2 0 0 / 0.18);
+
+  /* Movimento */
+  --mgh-primitive-motion-fast: 120ms;
+  --mgh-primitive-motion-medium: 180ms;
+}
+
+/* Camada semântica — nomes por função */
+:root {
+  --mgh-color-surface: var(--mgh-primitive-color-n-0);
+  --mgh-color-surface-raised: var(--mgh-primitive-color-n-50);
+  --mgh-color-surface-sunken: var(--mgh-primitive-color-n-100);
+  --mgh-color-text: var(--mgh-primitive-color-n-900);
+  --mgh-color-text-muted: var(--mgh-primitive-color-n-700);
+  --mgh-color-border: var(--mgh-primitive-color-n-500);
+  --mgh-color-border-subtle: var(--mgh-primitive-color-n-300);
+  --mgh-color-action-bg: var(--mgh-primitive-color-accent-700);
+  --mgh-color-action-hover-bg: var(--mgh-primitive-color-accent-800);
+  --mgh-color-action-fg: var(--mgh-primitive-color-n-0);
+  --mgh-color-focus: var(--mgh-primitive-color-accent-600);
+  --mgh-color-selection-bg: var(--mgh-primitive-color-accent-50);
+  --mgh-color-selection-border: var(--mgh-primitive-color-accent-700);
+  --mgh-color-danger-bg: var(--mgh-primitive-color-danger-50);
+  --mgh-color-danger-fg: var(--mgh-primitive-color-danger-700);
+  --mgh-color-danger-border: var(--mgh-primitive-color-danger-600);
+  --mgh-color-positive-fg: var(--mgh-primitive-color-positive-700);
+  --mgh-color-caution-fg: var(--mgh-primitive-color-caution-700);
+  --mgh-color-skeleton: var(--mgh-primitive-color-n-200);
+
+  --mgh-space-1: var(--mgh-primitive-space-1);
+  --mgh-space-2: var(--mgh-primitive-space-2);
+  --mgh-space-3: var(--mgh-primitive-space-3);
+  --mgh-space-4: var(--mgh-primitive-space-4);
+  --mgh-space-6: var(--mgh-primitive-space-6);
+  --mgh-space-8: var(--mgh-primitive-space-8);
+  --mgh-space-12: var(--mgh-primitive-space-12);
+  --mgh-space-16: var(--mgh-primitive-space-16);
+
+  --mgh-font-caption: var(--mgh-primitive-font-caption);
+  --mgh-font-label: var(--mgh-primitive-font-label);
+  --mgh-font-body: var(--mgh-primitive-font-body);
+  --mgh-font-h3: var(--mgh-primitive-font-h3);
+  --mgh-font-h2: var(--mgh-primitive-font-h2);
+  --mgh-font-h1: var(--mgh-primitive-font-h1);
+  --mgh-font-display: var(--mgh-primitive-font-display);
+  --mgh-weight-regular: var(--mgh-primitive-weight-regular);
+  --mgh-weight-medium: var(--mgh-primitive-weight-medium);
+  --mgh-weight-bold: var(--mgh-primitive-weight-bold);
+  --mgh-leading-body: var(--mgh-primitive-leading-body);
+  --mgh-leading-tight: var(--mgh-primitive-leading-tight);
+
+  --mgh-radius-control: var(--mgh-primitive-radius-1);
+  --mgh-radius-card: var(--mgh-primitive-radius-2);
+  --mgh-radius-panel: var(--mgh-primitive-radius-3);
+  --mgh-radius-pill: var(--mgh-primitive-radius-full);
+
+  --mgh-shadow-rest: var(--mgh-primitive-shadow-1);
+  --mgh-shadow-elevated: var(--mgh-primitive-shadow-2);
+  --mgh-motion-fast: var(--mgh-primitive-motion-fast);
+  --mgh-motion-medium: var(--mgh-primitive-motion-medium);
+}
+
+/* Tema escuro: troca SOMENTE os valores semânticos; componentes não mudam. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --mgh-color-surface: var(--mgh-primitive-color-n-950);
+  --mgh-color-surface-raised: var(--mgh-primitive-color-n-900);
+  --mgh-color-surface-sunken: var(--mgh-primitive-color-n-800);
+  --mgh-color-text: var(--mgh-primitive-color-n-50);
+  --mgh-color-text-muted: var(--mgh-primitive-color-n-300);
+  --mgh-color-border: var(--mgh-primitive-color-n-600);
+  --mgh-color-border-subtle: var(--mgh-primitive-color-n-400);
+  --mgh-color-action-bg: var(--mgh-primitive-color-accent-400);
+  --mgh-color-action-hover-bg: var(--mgh-primitive-color-accent-200);
+  --mgh-color-action-fg: var(--mgh-primitive-color-n-950);
+  --mgh-color-focus: var(--mgh-primitive-color-accent-400);
+  --mgh-color-selection-bg: var(--mgh-primitive-color-n-800);
+  --mgh-color-selection-border: var(--mgh-primitive-color-accent-400);
+  --mgh-color-danger-bg: var(--mgh-primitive-color-n-900);
+  --mgh-color-danger-fg: var(--mgh-primitive-color-danger-300);
+  --mgh-color-danger-border: var(--mgh-primitive-color-danger-600);
+  --mgh-color-positive-fg: var(--mgh-primitive-color-positive-300);
+  --mgh-color-caution-fg: var(--mgh-primitive-color-caution-300);
+  --mgh-color-skeleton: var(--mgh-primitive-color-n-700);
+}
+
+/* Espelho intencional: tema do sistema quando o script inline não executou. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --mgh-color-surface: var(--mgh-primitive-color-n-950);
+    --mgh-color-surface-raised: var(--mgh-primitive-color-n-900);
+    --mgh-color-surface-sunken: var(--mgh-primitive-color-n-800);
+    --mgh-color-text: var(--mgh-primitive-color-n-50);
+    --mgh-color-text-muted: var(--mgh-primitive-color-n-300);
+    --mgh-color-border: var(--mgh-primitive-color-n-600);
+    --mgh-color-border-subtle: var(--mgh-primitive-color-n-400);
+    --mgh-color-action-bg: var(--mgh-primitive-color-accent-400);
+    --mgh-color-action-hover-bg: var(--mgh-primitive-color-accent-200);
+    --mgh-color-action-fg: var(--mgh-primitive-color-n-950);
+    --mgh-color-focus: var(--mgh-primitive-color-accent-400);
+    --mgh-color-selection-bg: var(--mgh-primitive-color-n-800);
+    --mgh-color-selection-border: var(--mgh-primitive-color-accent-400);
+    --mgh-color-danger-bg: var(--mgh-primitive-color-n-900);
+    --mgh-color-danger-fg: var(--mgh-primitive-color-danger-300);
+    --mgh-color-danger-border: var(--mgh-primitive-color-danger-600);
+    --mgh-color-positive-fg: var(--mgh-primitive-color-positive-300);
+    --mgh-color-caution-fg: var(--mgh-primitive-color-caution-300);
+    --mgh-color-skeleton: var(--mgh-primitive-color-n-700);
+  }
+}

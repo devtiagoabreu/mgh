@@ -1,7 +1,13 @@
 import { appearanceBootScript } from "@/lib/appearance/preference";
+import { Inter } from "next/font/google";
 import type { Metadata } from "next";
 import "./globals.css";
+import "./tokens.css";
+import "./ui-aliases.css";
 import "./mgh-ds-v1.css";
+
+/* Inter self-hostado via next/font (build-time, sem terceiro, sem CLS). */
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "MGH — Fase A",
@@ -20,7 +26,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html lang="pt-BR" suppressHydrationWarning className={inter.className}>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
         <a className="mgh-skip-link" href="#mgh-conteudo">

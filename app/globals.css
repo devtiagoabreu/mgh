@@ -10,6 +10,9 @@
 /* 1. Camada primitiva — decisões cruas (paleta, escala, movimento)          */
 /* ------------------------------------------------------------------------- */
 
+/* Tailwind CSS 4 — importado antes das camadas base/componente da superfície legada. */
+
+@import "tailwindcss";
 :root {
   color-scheme: light;
 
