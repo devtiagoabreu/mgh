@@ -567,6 +567,46 @@ instrumento passou a abrir em `/app/mgh`, e `Perfil → Aparência` continuou no
 mesmo lugar. No computador, a navegação fica na lateral e pode ser recolhida;
 no celular, ela vira um painel que abre e fecha.
 
+### Atualização operacional de 02/12/2026 — Design System (Tailwind 4 + Base UI)
+
+Em 02/12/2026, a superfície da aplicação foi reescrita para usar Tailwind CSS 4
+e a biblioteca de componentes `@base-ui/react`, substituindo as classes
+`mgh-*` manuais da P6. Essa mudança foi **apenas de aparência**: não alterou
+nenhum texto do instrumento, nenhum código de cenário, nenhum SELF, nenhum
+consentimento, nenhuma versão, nenhum gate e nenhuma regra de score. Também não
+tocou o banco de dados (Nem é a única fonte operacional e não recebeu
+migration, seed ou escrita).
+
+O que mudou:
+- Os componentes visuais (botões, cards, inputs, diálogos, seletores, tabelas,
+  barra de navegação) agora usam a biblioteca `@base-ui/react` com classes do
+  Tailwind, em vez de classes escritas à mão no `app/globals.css`.
+- Os tokens de cor, espaçamento, raio e tipografia continuam os mesmos — foram
+  apenas mapeados para o Tailwind por meio de um arquivo de alias
+  (`app/ui-aliases.css`), para que não haja dois vocabulários de token.
+- O tema escuro com o MGH Design System v1.0 (`data-ds="mgh-v1"`) continua
+  funcionando igual, apenas aplicado sobre a nova camada.
+- Uma página interna `/app/design` foi criada para listar os componentes e
+  tokens, usada apenas para revisão interna e autenticada.
+- Os testes de paridade de tokens (`tests/design-system/tokens.test.ts`) e de
+  integridade do instrumento (`tests/canonical/instrument.test.ts`) passaram
+  sem alteração de expectativa, provando que não há regressão no conteúdo
+  canônico.
+
+Uma auditoria renderizada com Playwright + axe-core cobriu 14 páginas (claro e
+escuro, desktop e mobile, autenticado e público). Todas ficaram limpas, exceto
+quatro avisos de contraste de cor no tema escuro que já haviam sido
+investigados antes e confirmados como **falso positivo** do axe (os styles
+computados mostram contraste adequado). Nenhuma alteração de CSS foi necessária
+por isso.
+
+O veredito P6 permanece `rework — escopo incompleto`: a auditoria
+automatizada passou, mas ainda falta a validação com leitor de tela real e
+crítica visual humana. Nenhum participante real foi liberado.
+
+O aplicativo continua disponível apenas em `http://localhost:3000` para testes
+internos; nenhum participante real foi liberado.
+
 A página inicial agora é um painel operacional. Ela mostra contagens do banco
 local de testes: execuções concluídas, em andamento e invalidadas,
 participantes com execução concluída (sem nome), respostas registradas,

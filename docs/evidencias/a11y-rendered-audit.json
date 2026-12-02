@@ -1,0 +1,110 @@
+[
+  {
+    "url": "/app (1280×800, claro, autenticado)",
+    "violations": 0,
+    "incomplete": 0,
+    "errors": []
+  },
+  {
+    "url": "/app/mgh (1280×800, claro, autenticado)",
+    "violations": 0,
+    "incomplete": 0,
+    "errors": []
+  },
+  {
+    "url": "/app/perfil (1280×800, claro, autenticado)",
+    "violations": 0,
+    "incomplete": 0,
+    "errors": []
+  },
+  {
+    "url": "/app/profissionais (1280×800, claro, autenticado)",
+    "violations": 0,
+    "incomplete": 0,
+    "errors": []
+  },
+  {
+    "url": "/trocar-senha (1280×800, claro, autenticado)",
+    "violations": 0,
+    "incomplete": 0,
+    "errors": []
+  },
+  {
+    "url": "/login (1280×800, claro, público)",
+    "violations": 0,
+    "incomplete": 0,
+    "errors": []
+  },
+  {
+    "url": "/app (1280×800, escuro+DS, autenticado)",
+    "violations": 0,
+    "incomplete": 0,
+    "errors": []
+  },
+  {
+    "url": "/app/mgh (1280×800, escuro+DS, autenticado)",
+    "violations": 1,
+    "incomplete": 1,
+    "errors": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds"
+      }
+    ]
+  },
+  {
+    "url": "/app/perfil (1280×800, escuro+DS, autenticado)",
+    "violations": 1,
+    "incomplete": 1,
+    "errors": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds"
+      }
+    ]
+  },
+  {
+    "url": "/app/profissionais (1280×800, escuro+DS, autenticado)",
+    "violations": 0,
+    "incomplete": 0,
+    "errors": []
+  },
+  {
+    "url": "/trocar-senha (1280×800, escuro+DS, autenticado)",
+    "violations": 1,
+    "incomplete": 1,
+    "errors": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds"
+      }
+    ]
+  },
+  {
+    "url": "/login (1280×800, escuro+DS, público)",
+    "violations": 1,
+    "incomplete": 1,
+    "errors": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds"
+      }
+    ]
+  },
+  {
+    "url": "/app (390×844, claro, autenticado)",
+    "violations": 0,
+    "incomplete": 0,
+    "errors": []
+  },
+  {
+    "url": "/login (390×844, claro, público)",
+    "violations": 0,
+    "incomplete": 0,
+    "errors": []
+  }
+]

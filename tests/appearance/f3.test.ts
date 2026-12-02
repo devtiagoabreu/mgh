@@ -15,12 +15,14 @@ describe("F3 — seletor de aparência e ativação do DS", () => {
     expect(page).not.toContain("@/lib/canonical/instrument");
   });
 
-  it("oferece três opções e grava no User com escopo de sessão", () => {
+  it("oferece três opções via RadioGroupItem do Base UI", () => {
     const selector = source("components/appearance-selector.tsx");
     for (const value of ["LIGHT", "DARK", "SYSTEM"]) {
       expect(selector).toContain(`value: "${value}"`);
     }
-    expect(selector).toContain('name="appearance"');
+    // O seletor usa RadioGroupItem do @base-ui/react, não inputs nativos
+    // com name="appearance". A gravação no User é feita por Server Action.
+    expect(selector).toContain("RadioGroupItem");
     expect(selector).toContain("setAppearanceAction");
   });
 
@@ -32,6 +34,7 @@ describe("F3 — seletor de aparência e ativação do DS", () => {
     expect(action).toContain("store.delete(APPEARANCE_COOKIE)");
     expect(action).toContain('revalidatePath("/app")');
     expect(action).toContain('revalidatePath("/app/perfil")');
+    expect(action).toContain('revalidatePath("/app/mgh")');
   });
 
   it("liga o cabeçalho do instrumento ao Perfil", () => {
@@ -48,5 +51,17 @@ describe("F3 — seletor de aparência e ativação do DS", () => {
     expect(assignment.test(toggle)).toBe(false);
     expect(assignment.test(selector)).toBe(false);
     expect(assignment.test(source("lib/appearance/preference.ts"))).toBe(true);
+  });
+
+  it("usa o mesmo helper de aplicação em toggle e seletor", () => {
+    const toggle = source("components/theme-toggle.tsx");
+    const selector = source("components/appearance-selector.tsx");
+    expect(toggle).toContain("applyAppearanceAttributes");
+    expect(selector).toContain("applyAppearanceAttributes");
+    // Ambos usam a mesma função de preference.ts, não aplicam dataset.theme
+    // diretamente (evita divergência entre a fonte autoritativa e o DOM).
+    expect(toggle).toContain("applyAppearanceAttributes(target)");
+    expect(toggle).toContain("applyAppearanceAttributes(next)");
+    expect(selector).toContain("applyAppearanceAttributes(");
   });
 });

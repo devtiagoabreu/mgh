@@ -550,3 +550,61 @@ Este registro final não altera escopo, estimativas, bloqueios nem versões
 congeladas. O registro de encerramento foi publicado em `0d9fe34`
 (push `c469acb..0d9fe34`); a correção documental final também não altera
 escopo, estimativas, bloqueios ou versões congeladas.
+
+### 02/12/2026 — Migração do Design System para Tailwind 4 + Base UI (F0–F4)
+
+O usuário escolheu o **caminho B**: adotar Tailwind CSS 4 + `@base-ui/react`
+como stack oficial de UI do SaaS, substituindo as classes `mgh-*` manuais da P6.
+Nenhuma metodologia, texto canônico, ID, SELF, consentimento, Privacy Notice,
+versão, gate, regra de score, migration, seed ou dado de banco foi alterado.
+Nenhuma operação foi feita contra o Neon (mudança de UI apenas).
+
+Decisões travadas: manter claro + escuro; Tailwind 4; Inter via `next/font`;
+`f4.test.ts` reescrito para comportamento; `/app/design` catálogo autenticado;
+8 dependências autorizadas.
+
+**F0 — Fundação (`84bb151`):** `postcss.config.mjs`, `lib/utils.ts` (`cn()`),
+`app/tokens.css` (primitivos P6, valor idêntico), `app/ui-aliases.css`
+(`@theme inline` + `@custom-variant dark`), `app/layout.tsx` (Inter via
+`next/font`, boot script e skip link preservados). Build/lint/typecheck/testes
+(29/145) verdes.
+
+**F1 — Primitivos + catálogo (`b988f4b`):** 15 componentes em `components/ui/`
+(`button`, `input`, `label`, `textarea`, `select`, `checkbox`, `radio-group`,
+`card`, `badge`, `separator`, `skeleton`, `dialog`, `confirm-dialog`, `tabs`,
+`popover`), todos consumindo tokens via `var()`; `/app/design` (catálogo
+autenticado); 3 novos testes; 165 testes totais.
+
+**F2 — Shell SaaS (`f32de88`):** `workspace-nav`, `dashboard` (`/app`),
+`perfil`, `profissionais`, `theme-toggle`, `appearance-selector`, `login-form`,
+`password-change-form` reescritos com os novos primitivos; `Button` com
+`forwardRef`. Build/lint (0 erros) verdes.
+
+**F3 — Superfície canônica (`57fd260`):** 18 componentes reescritos
+(`consent-gate`, `structural-preview`, `scenario-card`, `opening-panel`,
+`context-panel`, `pre-instructions`, `transition-panel`, `forced-choice`,
+`rating-group`, `ordinal-scale`, `self-prompt`, `feedback-panel`,
+`completed-panel`, `neutral-confirmation`, `info-dialog`, `info-button`,
+`structural-dialog`, estados, `autosave-status`). Regra dura: só `className` e
+estrutura de estilo mudam; IDs, roles, labels, ordem e texto canônico — byte a
+byte iguais. `tests/canonical/instrument.test.ts` e
+`tests/design-system/tokens.test.ts` verdes sem alteração de expectativa.
+
+**F4 — Remoção do legado e teste (`0811902`):** `f4.test.ts` reescrito para
+comportamento; `className="mgh-button"`/`mgh-card` removidos do dashboard e do
+shell.
+
+**F5 — Auditoria renderizada (`ae5c096`):** Playwright + axe-core, 14 páginas
+testadas (claro/escuro+DS, mobile 390×844, desktop 1280×800,
+autenticado/público). 4 violações `color-contrast` no tema escuro+DS,
+classificadas como **falso positivo do axe** (computed styles mostram contraste
+adequado, registrado em 2026-11-26). Nenhuma alteração de CSS.
+Evidências em `docs/evidencias/a11y-rendered-audit.json` e `.md`.
+
+**Gates intactos:** `ITEM_BANK_PUBLISHABLE=false`, `BANK-0.2` (`DRAFT`),
+`MGH_ALLOW_REAL_PARTICIPANTS=false`. Nenhum participante real foi liberado. O
+veredito P6 permanece `rework — escopo incompleto` (leitor de tela real e
+crítica visual humana ainda pendentes). A regra §3.6 continua vigente.
+
+Estado do Git: alterações locais em `feature/design-system-tailwind`, 7 commits,
+sem push. Servidor `npm run dev` em `http://localhost:3000`.
