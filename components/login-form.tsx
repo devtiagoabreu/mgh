@@ -2,7 +2,6 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { loginAction } from "@/app/actions/auth";
@@ -16,47 +15,45 @@ export function LoginForm() {
   );
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle id="mgh-login-title">Entrar</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-sm text-text-muted mb-4">
-          O instrumento fica disponível somente após o acesso.
+    <form action={formAction} className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="mgh-login-email">E-mail</Label>
+        <Input
+          id="mgh-login-email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          maxLength={254}
+          required
+          placeholder="seu@email.com"
+        />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="mgh-login-password">Senha</Label>
+        <Input
+          id="mgh-login-password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          maxLength={128}
+          required
+          placeholder="••••••••"
+        />
+      </div>
+
+      {state.error ? (
+        <p className="text-sm text-destructive-fg bg-destructive-bg/50 px-3 py-2 rounded-control border border-destructive-border" role="alert">
+          {state.error}
         </p>
-        <form action={formAction} className="space-y-4">
-          <div className="space-y-1">
-            <Label htmlFor="mgh-login-email">E-mail</Label>
-            <Input
-              id="mgh-login-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              maxLength={254}
-              required
-            />
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="mgh-login-password">Senha</Label>
-            <Input
-              id="mgh-login-password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              maxLength={128}
-              required
-            />
-          </div>
-          {state.error ? (
-            <p className="text-sm text-destructive-fg" role="alert">
-              {state.error}
-            </p>
-          ) : null}
-          <Button type="submit" disabled={pending} className="w-full">
-            {pending ? "Entrando…" : "Entrar"}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+      ) : null}
+
+      <Button type="submit" disabled={pending} className="w-full">
+        {pending ? "Entrando…" : "Entrar com senha"}
+      </Button>
+
+      <p className="text-xs text-text-muted text-center">
+        Nenhuma credencial é armazenada neste navegador.
+      </p>
+    </form>
   );
 }

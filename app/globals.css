@@ -1219,6 +1219,219 @@ body {
   box-shadow: var(--mgh-shadow-elevated);
 }
 
+/* ------------------------------------------------------------------------- */
+/* Tela de login — Sala de Comando                                           */
+/* ------------------------------------------------------------------------- */
+
+.mgh-login-page {
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  background: var(--mgh-color-surface);
+  overflow-x: hidden;
+}
+
+.mgh-login-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  mask-image: radial-gradient(circle at 50% 50%, black 60%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, black 60%, transparent 100%);
+}
+
+.mgh-login-glow-1,
+.mgh-login-glow-2,
+.mgh-login-glow-3 {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.45;
+  animation: mgh-login-pulse 8s ease-in-out infinite alternate;
+}
+
+.mgh-login-glow-1 {
+  top: -10%;
+  left: -10%;
+  width: 60vw;
+  height: 60vw;
+  background: var(--mgh-primitive-color-accent-400);
+  animation-delay: 0s;
+}
+
+.mgh-login-glow-2 {
+  bottom: -15%;
+  right: -10%;
+  width: 50vw;
+  height: 50vw;
+  background: var(--mgh-primitive-color-accent-600);
+  animation-delay: 2s;
+}
+
+.mgh-login-glow-3 {
+  top: 30%;
+  left: 40%;
+  width: 40vw;
+  height: 40vw;
+  background: var(--mgh-primitive-color-accent-800);
+  animation-delay: 4s;
+}
+
+@keyframes mgh-login-pulse {
+  0% {
+    transform: scale(1) translate(0, 0);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1.15) translate(20px, -30px);
+    opacity: 0.3;
+  }
+}
+
+.mgh-login-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: var(--mgh-space-8);
+}
+
+.mgh-login-card {
+  position: relative;
+  width: 100%;
+  max-width: 28rem;
+  padding: var(--mgh-space-8);
+  margin: var(--mgh-space-4);
+  background: oklch(0.995 0.002 250 / 0.78);
+  border: 1px solid oklch(0.965 0.005 250 / 0.35);
+  border-radius: var(--mgh-radius-panel);
+  box-shadow: var(--mgh-shadow-elevated);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+[data-theme="dark"] .mgh-login-card {
+  background: oklch(0.18 0.015 250 / 0.78);
+  border: 1px solid oklch(0.31 0.018 250 / 0.35);
+}
+
+[data-ds="mgh-v1"] .mgh-login-card {
+  background: #0B0E1B / 0.78;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mgh-login-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--mgh-space-3);
+  margin-bottom: var(--mgh-space-6);
+}
+
+.mgh-login-brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--mgh-radius-panel);
+  background: var(--mgh-color-action-bg);
+  color: var(--mgh-color-action-fg);
+  box-shadow: var(--mgh-shadow-rest);
+}
+
+.mgh-login-kicker {
+  margin: 0;
+  font-size: var(--mgh-font-caption);
+  font-weight: var(--mgh-weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mgh-color-action-bg);
+}
+
+.mgh-login-title {
+  margin: 0;
+  font-size: var(--mgh-font-h1);
+  font-weight: var(--mgh-weight-bold);
+  line-height: var(--mgh-leading-tight);
+  color: var(--mgh-color-text);
+  letter-spacing: -0.02em;
+}
+
+.mgh-login-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--mgh-space-4);
+  margin: var(--mgh-space-6) 0;
+}
+
+.mgh-login-divider::before,
+.mgh-login-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--mgh-color-border-subtle);
+}
+
+.mgh-login-divider > span {
+  font-size: var(--mgh-font-caption);
+  font-weight: var(--mgh-weight-medium);
+  color: var(--mgh-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.mgh-login-social {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mgh-space-3);
+}
+
+.mgh-login-google-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mgh-space-2);
+  width: 100%;
+  padding: var(--mgh-space-3) var(--mgh-space-4);
+  border: 1px solid var(--mgh-color-border);
+  border-radius: var(--mgh-radius-control);
+  background: var(--mgh-color-surface);
+  color: var(--mgh-color-text);
+  font-size: var(--mgh-font-body);
+  font-weight: var(--mgh-weight-medium);
+  cursor: pointer;
+  transition:
+    background var(--mgh-motion-fast),
+    border-color var(--mgh-motion-fast),
+    box-shadow var(--mgh-motion-fast);
+}
+
+.mgh-login-google-btn:hover {
+  background: var(--mgh-color-surface-raised);
+  border-color: var(--mgh-color-border);
+  box-shadow: var(--mgh-shadow-rest);
+}
+
+.mgh-login-google-btn:focus-visible {
+  outline: 2px solid var(--mgh-color-focus);
+  outline-offset: 2px;
+}
+
+.mgh-login-google-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+.mgh-login-footer {
+  margin-top: var(--mgh-space-6);
+  font-size: var(--mgh-font-caption);
+  color: var(--mgh-color-text-muted);
+  text-align: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1245,7 +1458,57 @@ body {
   .mgh-sidebar,
   .mgh-sidebar__link,
   .mgh-header .mgh-link,
-  .mgh-dialog {
+  .mgh-dialog,
+  .mgh-login-card,
+  .mgh-login-google-btn {
     border: 1px solid CanvasText;
+  }
+
+  .mgh-login-page {
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .mgh-login-background {
+    display: none;
+  }
+
+  .mgh-login-card {
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .mgh-login-brand-icon {
+    background: CanvasText;
+    color: Canvas;
+  }
+
+  .mgh-login-kicker,
+  .mgh-login-title,
+  .m-login-footer,
+  .mgh-login-footer {
+    color: CanvasText;
+  }
+
+  .mgh-login-divider::before,
+  .mgh-login-divider::after {
+    background: CanvasText;
+  }
+
+  .mgh-login-divider > span {
+    color: CanvasText;
+  }
+
+  .mgh-login-google-btn {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+
+  .mgh-login-google-btn:hover {
+    background: Canvas;
   }
 }
