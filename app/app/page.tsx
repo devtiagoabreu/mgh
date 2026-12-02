@@ -175,13 +175,10 @@ export default async function WorkspaceHome() {
                   resposta é registrada nesta tela.
                 </p>
                 <div className="mgh-actions flex gap-2">
-                  <Link href="/app/mgh" className="mgh-button">
+                  <Link href="/app/mgh">
                     <Button variant="default">Abrir MGH</Button>
                   </Link>
-                  <Link
-                    href="/app/perfil"
-                    className="mgh-button mgh-button--secondary"
-                  >
+                  <Link href="/app/perfil">
                     <Button variant="secondary">Aparência</Button>
                   </Link>
                 </div>

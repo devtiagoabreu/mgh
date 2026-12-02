@@ -22,6 +22,7 @@ import {
 } from "@/lib/canonical/instrument";
 import { AutosaveStatus } from "./autosave-status";
 import { BlockedState } from "./blocked-state";
+import { Button } from "@/components/ui/button";
 import { CompletionPanel } from "./completed-panel";
 import { ConsentGate } from "./consent-gate";
 import { ContextPanel } from "./context-panel";
@@ -179,7 +180,7 @@ export function StructuralPreview({
           action={
             <button
               type="button"
-              className="mgh-button mgh-button--secondary"
+              variant="secondary"
               onClick={() => setInspection("none")}
             >
               Voltar ao fluxo
@@ -199,13 +200,13 @@ export function StructuralPreview({
           <>
             <BlockedState reason="Participação não aceita. Nenhuma resposta foi registrada." />
             <div className="mgh-actions">
-              <button
+              <Button
                 type="button"
-                className="mgh-button mgh-button--secondary"
+                variant="secondary"
                 onClick={() => setConsentDeclined(false)}
               >
                 Voltar ao consentimento
-              </button>
+              </Button>
             </div>
             <InfoButton topic="consentimento" onOpen={openInfo} />
           </>
@@ -267,11 +268,11 @@ export function StructuralPreview({
           ) : null}
           <AutosaveStatus />
           <div className="mgh-actions">
-            <button type="button" className="mgh-button" onClick={advanceScenario}>
+            <Button type="button" onClick={advanceScenario}>
               {scenarioIndex < SCENARIO_TOTAL
                 ? "Próximo cenário"
                 : "Concluir cenários"}
-            </button>
+            </Button>
           </div>
         </ScenarioCard>
         <InfoButton topic="banco" onOpen={openInfo} />
@@ -295,20 +296,19 @@ export function StructuralPreview({
           }
         />
         <div className="mgh-actions">
-          <button
+          <Button
             type="button"
-            className="mgh-button"
             onClick={() => setStage("feedback")}
           >
             Continuar
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="mgh-button mgh-button--secondary"
+            variant="secondary"
             onClick={() => setStage("feedback")}
           >
             Pular registro
-          </button>
+          </Button>
         </div>
         <InfoButton topic="self" onOpen={openInfo} />
       </>
@@ -327,13 +327,12 @@ export function StructuralPreview({
           }
         />
         <div className="mgh-actions">
-          <button
+          <Button
             type="button"
-            className="mgh-button"
             onClick={() => setStage("confirmation")}
           >
             Ver confirmação
-          </button>
+          </Button>
         </div>
         <InfoButton topic="score" onOpen={openInfo} />
       </>
@@ -368,19 +367,20 @@ export function StructuralPreview({
           <div className="mgh-actions">
             <InfoButton topic="demonstracao" onOpen={openInfo} />
             <ThemeToggle preference={appearancePreference} />
-            <Link href="/app/perfil" className="mgh-button mgh-button--ghost">
-              Perfil
+            <Link href="/app/perfil">
+              <Button variant="ghost" size="sm">Perfil</Button>
             </Link>
             <div className="mgh-header__session">
               <span className="mgh-kicker">{username}</span>
-              <button
+              <Button
                 ref={exitRef}
                 type="button"
-                className="mgh-button mgh-button--ghost"
+                variant="ghost"
+                size="icon"
                 onClick={() => setDialog({ kind: "exit" })}
               >
                 Sair
-              </button>
+              </Button>
             </div>
           </div>
         </header>
@@ -408,23 +408,23 @@ export function StructuralPreview({
                   aria-label="Estados estruturais"
                 >
                   {INSPECTION_STATES.map((state) => (
-                    <button
+                    <Button
                       key={state}
                       type="button"
-                      className="mgh-button mgh-button--secondary"
+                      variant="secondary"
                       onClick={() => setInspection(state)}
                     >
                       {state}
-                    </button>
+                    </Button>
                   ))}
                   {inspection !== "none" ? (
-                    <button
+                    <Button
                       type="button"
-                      className="mgh-button mgh-button--ghost"
+                      variant="ghost"
                       onClick={() => setInspection("none")}
                     >
                       Voltar ao fluxo
-                    </button>
+                    </Button>
                   ) : null}
                 </div>
               </div>
@@ -447,20 +447,20 @@ export function StructuralPreview({
         >
           <div className="mgh-actions">
             <form action={logoutAction}>
-              <button type="submit" className="mgh-button mgh-button--secondary">
+              <Button type="submit" variant="secondary">
                 Encerrar sessão
-              </button>
+              </Button>
             </form>
-            <button
+            <Button
               type="button"
-              className="mgh-button mgh-button--secondary"
+              variant="secondary"
               onClick={() => {
                 resetAll();
                 setDialog(null);
               }}
             >
               Reiniciar sequência MGH
-            </button>
+            </Button>
           </div>
         </StructuralDialog>
       ) : null}
@@ -477,13 +477,13 @@ export function StructuralPreview({
           onClose={() => setDialog(null)}
         >
           <div className="mgh-actions">
-            <button
+            <Button
               type="button"
-              className="mgh-button mgh-button--secondary"
+              variant="secondary"
               onClick={handleFinalize}
             >
               {FINAL_BUTTON}
-            </button>
+            </Button>
           </div>
         </StructuralDialog>
       ) : null}

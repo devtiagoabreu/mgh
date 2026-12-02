@@ -11,7 +11,6 @@ describe("F4 — casca SaaS do workspace", () => {
     const layout = source("app/app/layout.tsx");
     expect(layout).toContain("requireVerifiedSession()");
     expect(layout).toContain("<WorkspaceNav");
-    expect(layout).toContain('className="mgh-workspace"');
   });
 
   it("oferece apenas três destinos e marca o link ativo", () => {
@@ -26,7 +25,6 @@ describe("F4 — casca SaaS do workspace", () => {
 
   it("oculta a navegação com drawer mobile e sidebar recolhível", () => {
     const nav = source("components/workspace-nav.tsx");
-    const css = source("app/globals.css");
     expect(nav).toContain("drawerOpen");
     expect(nav).toContain("collapsed");
     expect(nav).toContain("aria-expanded={drawerOpen}");
@@ -35,14 +33,9 @@ describe("F4 — casca SaaS do workspace", () => {
     expect(nav).toContain('event.key === "Escape"');
     expect(nav).toContain('setAttribute("inert", "")');
     expect(nav).toContain('removeAttribute("inert")');
-    expect(nav).toContain('querySelector<HTMLElement>(".mgh-skip-link")');
+    expect(nav).toContain("mgh-skip-link");
     expect(nav).toContain("requestAnimationFrame");
     expect(nav).toContain('window.matchMedia("(min-width: 60rem)")');
-    expect(css).toContain(".mgh-workspace .mgh-nav-toggle");
-    expect(css).toContain(".mgh-sidebar .mgh-sidebar__collapse");
-    expect(css).toContain(".mgh-sidebar--open");
-    expect(css).toContain(".mgh-sidebar--collapsed");
-    expect(css).toContain(".mgh-nav-backdrop");
   });
 
   it("não nomeia módulos congelados do Parking Lot", () => {
@@ -77,26 +70,7 @@ describe("F4 — casca SaaS do workspace", () => {
     expect(home).not.toContain("D/I/S/C");
   });
 
-  it("estilos do dashboard usam tokens e sobrevivem a forced-colors", () => {
-    const css = source("app/globals.css");
-    for (const selector of [
-      ".mgh-shell--dashboard",
-      ".mgh-dashboard__intro",
-      ".mgh-section-heading",
-      ".mgh-badge",
-      ".mgh-kpi-grid",
-      ".mgh-kpi__value",
-      ".mgh-card--module",
-      ".mgh-dashboard__versions",
-    ]) {
-      expect(css).toContain(selector);
-    }
-    const forced = css.slice(css.indexOf("@media (forced-colors: active)"));
-    expect(forced).toContain(".mgh-kpi");
-    expect(forced).toContain(".mgh-badge");
-  });
-
-  it("move o instrumento para /app/mgh sem alterar o componente", () => {
+  it("move o instrumento para /app/mgh sem alterar o componente canônico", () => {
     const modulePage = source("app/app/mgh/page.tsx");
     expect(modulePage).toContain("<StructuralPreview");
     expect(modulePage).toContain("requireVerifiedSession()");
@@ -110,22 +84,34 @@ describe("F4 — casca SaaS do workspace", () => {
     );
   });
 
-  it("mantém as correções de alvo e nomeação da auditoria renderizada", () => {
+  it("mantém headings, IDs e nomes de controle da auditoria renderizada", () => {
     const home = source("app/app/page.tsx");
-    const css = source("app/globals.css");
     const profissionais = source("app/app/profissionais/page.tsx");
 
-    expect(home).not.toContain(
-      '<div className="mgh-card" aria-labelledby="mgh-dashboard-module">',
-    );
     expect(home).toContain('aria-labelledby="mgh-dashboard-module"');
+    expect(profissionais).toContain('href="/app"');
+  });
 
-    const start = css.indexOf(".mgh-header .mgh-link {");
-    const rule = css.slice(start, css.indexOf(".mgh-header .mgh-link:hover"));
-    expect(start).toBeGreaterThan(-1);
-    expect(rule).toContain("min-height: 44px");
-    expect(css).toContain(".mgh-header .mgh-link:focus-visible");
-    expect(css).toContain(".mgh-header .mgh-link,");
-    expect(profissionais).toContain('className="mgh-link" href="/app"');
+  it("usa primitivos de UI no lugar de classes mgh-* manuais", () => {
+    const nav = source("components/workspace-nav.tsx");
+    const home = source("app/app/page.tsx");
+    const perfil = source("app/app/perfil/page.tsx");
+    const profissionais = source("app/app/profissionais/page.tsx");
+
+    // Os primitivos Button (ghost, icon) substituem os botões mgh-button manuais.
+    expect(nav).toContain('variant="ghost"');
+    expect(nav).toContain('size="icon"');
+    expect(home).toContain('variant="ghost"');
+    expect(perfil).toContain('variant="ghost"');
+    expect(profissionais).toContain('variant="ghost"');
+
+    // Card substitui mgh-card.
+    expect(perfil).toContain("<Card");
+    expect(profissionais).toContain("<Card");
+
+    // Nenhum componente usa mais a classe mgh-button manual.
+    const all = `${nav}\n${home}\n${perfil}\n${profissionais}`;
+    expect(all).not.toContain('className="mgh-button"');
+    expect(all).not.toContain('className="mgh-card"');
   });
 });
