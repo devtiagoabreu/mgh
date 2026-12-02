@@ -178,13 +178,13 @@ export function StructuralPreview({
       content = (
         <EmptyState
           action={
-            <button
+            <Button
               type="button"
               variant="secondary"
               onClick={() => setInspection("none")}
             >
               Voltar ao fluxo
-            </button>
+            </Button>
           }
         />
       );
