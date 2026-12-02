@@ -37,16 +37,16 @@ export const buttonVariants = (
   );
 };
 
-export function Button({
-  className,
-  variant,
-  size,
-  ...props
-}: ButtonProps) {
+export const Button = React.forwardRef<
+  HTMLButtonElement,
+  ButtonProps
+>(({ className, variant, size, ...props }, ref) => {
   return (
     <button
+      ref={ref}
       className={buttonVariants({ variant, size, className })}
       {...props}
     />
   );
-}
+});
+Button.displayName = "Button";

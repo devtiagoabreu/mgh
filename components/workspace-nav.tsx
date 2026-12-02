@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 
 const LINKS: ReadonlyArray<{
   href: string;
@@ -77,9 +79,11 @@ export function WorkspaceNav({
     if (!drawerOpen) return;
 
     const content = document.querySelector<HTMLElement>(
-      ".mgh-workspace__content",
+      "[id=mgh-conteudo]",
     );
-    const skipLink = document.querySelector<HTMLElement>(".mgh-skip-link");
+    const skipLink = document.querySelector<HTMLElement>(
+      ".mgh-skip-link",
+    );
     const toggle = toggleRef.current;
     content?.setAttribute("inert", "");
     skipLink?.setAttribute("inert", "");
@@ -141,29 +145,29 @@ export function WorkspaceNav({
 
   return (
     <>
-      <button
+      <Button
         ref={toggleRef}
         type="button"
-        className="mgh-nav-toggle mgh-icon-button"
+        variant="ghost"
+        size="icon"
         aria-expanded={drawerOpen}
         aria-controls="mgh-nav-drawer"
         aria-label={toggleLabel}
-        title={toggleLabel}
         onClick={() => setDrawerOpen((open) => !open)}
       >
-        <svg
-          className="mgh-icon-button__icon"
-          aria-hidden="true"
-          focusable="false"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-        >
-          <path d="M4 7h16M4 12h16M4 17h16" />
-        </svg>
-      </button>
+          <svg
+            className="mgh-icon-button__icon"
+            aria-hidden="true"
+            focusable="false"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+          >
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </Button>
 
       <nav
         ref={drawerRef}
@@ -179,34 +183,23 @@ export function WorkspaceNav({
       >
         <div className="mgh-sidebar__top">
           <p className="mgh-kicker">Workspace</p>
-          <button
+          <Button
             ref={closeRef}
             type="button"
-            className="mgh-sidebar__close mgh-icon-button"
+            variant="ghost"
+            size="icon"
             aria-label="Fechar navegação"
-            title="Fechar navegação"
             onClick={closeDrawer}
           >
-            <svg
-              className="mgh-icon-button__icon"
-              aria-hidden="true"
-              focusable="false"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-            >
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-          <button
+            <X size={18} />
+          </Button>
+          <Button
             type="button"
-            className="mgh-sidebar__collapse mgh-icon-button"
+            variant="ghost"
+            size="icon"
             aria-expanded={!collapsed}
             aria-controls="mgh-nav-list"
             aria-label={collapseLabel}
-            title={collapseLabel}
             onClick={() => setCollapsed((value) => !value)}
           >
             <svg
@@ -222,7 +215,7 @@ export function WorkspaceNav({
             >
               <path d="M14 6l-6 6 6 6" />
             </svg>
-          </button>
+          </Button>
         </div>
 
         <ul id="mgh-nav-list" className="mgh-sidebar__list">

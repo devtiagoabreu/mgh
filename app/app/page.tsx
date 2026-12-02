@@ -17,6 +17,9 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = {
   title: "Visão geral — MGH — Fase A",
@@ -99,9 +102,9 @@ export default async function WorkspaceHome() {
           <div className="mgh-header__session">
             <span className="mgh-kicker">{email}</span>
             <form action={logoutAction}>
-              <button type="submit" className="mgh-button mgh-button--ghost">
+              <Button type="submit" variant="ghost">
                 Encerrar sessão
-              </button>
+              </Button>
             </form>
           </div>
         </div>
@@ -129,14 +132,24 @@ export default async function WorkspaceHome() {
             <h2 id="mgh-dashboard-kpis" className="mgh-heading-2">
               Execuções e registro
             </h2>
-            <span className="mgh-badge">Dados locais</span>
+            <Badge>Dados locais</Badge>
           </div>
           <ul className="mgh-kpi-grid">
             {kpis.map((kpi) => (
-              <li className="mgh-kpi" key={kpi.label}>
-                <p className="mgh-kpi__label">{kpi.label}</p>
-                <p className="mgh-kpi__value">{kpi.value}</p>
-                <p className="mgh-kpi__detail">{kpi.detail}</p>
+              <li key={kpi.label} className="mgh-kpi">
+                <Card className="p-4">
+                  <CardContent className="space-y-2">
+                    <p className="mgh-kpi__label text-sm font-medium text-text-muted uppercase tracking-wider">
+                      {kpi.label}
+                    </p>
+                    <p className="mgh-kpi__value text-font-h1 font-weight-bold leading-tight text-text">
+                      {kpi.value}
+                    </p>
+                    <p className="mgh-kpi__detail text-sm text-text-muted">
+                      {kpi.detail}
+                    </p>
+                  </CardContent>
+                </Card>
               </li>
             ))}
           </ul>
@@ -147,40 +160,46 @@ export default async function WorkspaceHome() {
           aria-labelledby="mgh-dashboard-module"
         >
           {hasMgh ? (
-            <div className="mgh-card mgh-card--module">
-              <div>
-                <p className="mgh-kicker">Instrumento concedido</p>
-                <h2 id="mgh-dashboard-module" className="mgh-heading-2">
-                  MGH — sequência do instrumento
-                </h2>
+            <Card className="mgh-card--module">
+              <CardHeader>
+                <div>
+                  <p className="mgh-kicker">Instrumento concedido</p>
+                  <CardTitle className="mgh-heading-2" id="mgh-dashboard-module">
+                    MGH — sequência do instrumento
+                  </CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
                 <p className="mgh-copy">
                   A demonstração mantém a sequência canônica em memória. Nenhuma
                   resposta é registrada nesta tela.
                 </p>
-              </div>
-              <div className="mgh-actions">
-                <Link href="/app/mgh" className="mgh-button">
-                  Abrir MGH
-                </Link>
-                <Link
-                  href="/app/perfil"
-                  className="mgh-button mgh-button--secondary"
-                >
-                  Aparência
-                </Link>
-              </div>
-            </div>
+                <div className="mgh-actions flex gap-2">
+                  <Link href="/app/mgh" className="mgh-button">
+                    <Button variant="default">Abrir MGH</Button>
+                  </Link>
+                  <Link
+                    href="/app/perfil"
+                    className="mgh-button mgh-button--secondary"
+                  >
+                    <Button variant="secondary">Aparência</Button>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
           ) : (
-            <div className="mgh-card">
-              <p className="mgh-kicker">Instrumentos</p>
-              <h2 id="mgh-dashboard-module" className="mgh-heading-2">
-                Nenhum instrumento concedido
-              </h2>
-              <p className="mgh-copy mgh-copy--muted">
-                Solicite ao responsável do workspace a concessão do
-                instrumento.
-              </p>
-            </div>
+            <Card>
+              <CardContent className="space-y-2">
+                <p className="mgh-kicker">Instrumentos</p>
+                <h2 id="mgh-dashboard-module" className="mgh-heading-2">
+                  Nenhum instrumento concedido
+                </h2>
+                <p className="mgh-copy mgh-copy--muted">
+                  Solicite ao responsável do workspace a concessão do
+                  instrumento.
+                </p>
+              </CardContent>
+            </Card>
           )}
         </section>
 
@@ -188,34 +207,39 @@ export default async function WorkspaceHome() {
           className="mgh-dashboard__section"
           aria-labelledby="mgh-dashboard-state"
         >
-          <div className="mgh-card">
-            <h2 id="mgh-dashboard-state" className="mgh-heading-2">
-              Estado do motor
-            </h2>
-            <dl className="mgh-dashboard__versions">
-              <div>
-                <dt>Instrumento</dt>
-                <dd>{PHASE_A_VERSIONS.instrument}</dd>
-              </div>
-              <div>
-                <dt>Banco de itens</dt>
-                <dd>
-                  {PHASE_A_VERSIONS.itemBank} · {PHASE_A_VERSIONS.itemBankStatus}
-                </dd>
-              </div>
-              <div>
-                <dt>Scoring</dt>
-                <dd>{PHASE_A_VERSIONS.scoring}</dd>
-              </div>
-            </dl>
-            <p className="mgh-copy mgh-copy--muted">
-              <strong>O que estes dados NÃO permitem dizer:</strong> não
-              identificam quem está em risco, não medem competência, maturidade
-              ou caráter, não autorizam contratação, promoção, demissão ou
-              remuneração, e não substituem conversa com a pessoa nem avaliação
-              profissional.
-            </p>
-          </div>
+          <Card>
+            <CardContent className="space-y-4">
+              <CardHeader>
+                <CardTitle id="mgh-dashboard-state" className="mgh-heading-2">
+                  Estado do motor
+                </CardTitle>
+              </CardHeader>
+              <dl className="mgh-dashboard__versions space-y-2">
+                <div>
+                  <dt className="text-sm text-text-muted">Instrumento</dt>
+                  <dd className="text-text">{PHASE_A_VERSIONS.instrument}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-text-muted">Banco de itens</dt>
+                  <dd className="text-text">
+                    {PHASE_A_VERSIONS.itemBank} ·{" "}
+                    {PHASE_A_VERSIONS.itemBankStatus}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-text-muted">Scoring</dt>
+                  <dd className="text-text">{PHASE_A_VERSIONS.scoring}</dd>
+                </div>
+              </dl>
+              <p className="mgh-copy mgh-copy--muted text-sm">
+                <strong>O que estes dados NÃO permitem dizer:</strong> não
+                identificam quem está em risco, não medem competência, maturidade
+                ou caráter, não autorizam contratação, promoção, demissão ou
+                remuneração, e não substituem conversa com a pessoa nem avaliação
+                profissional.
+              </p>
+            </CardContent>
+          </Card>
         </section>
       </main>
     </div>

@@ -6,6 +6,8 @@ import { PROFESSIONAL_ROLE } from "@/lib/auth/collaborator";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Profissionais — MGH — Fase A",
@@ -28,24 +30,26 @@ export default async function CollaboratorsPage() {
   const collaborators = await listByRole(await getPrisma(), context, listRole);
 
   return (
-    <div className="mgh-shell">
-      <header className="mgh-header">
-        <div className="mgh-header__brand">
-          <p className="mgh-kicker">MGH — Pilot Core</p>
-          <h1 className="mgh-heading-1">
-            {isMentorOwner ? "Clientes (OWNERs)" : "Profissionais"}
-          </h1>
+    <Card className="mgh-shell">
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="mgh-kicker">MGH — Pilot Core</p>
+            <CardTitle className="mgh-heading-1">
+              {isMentorOwner ? "Clientes (OWNERs)" : "Profissionais"}
+            </CardTitle>
+          </div>
+          <Link href="/app" className="mgh-link">
+            <Button variant="ghost" size="sm">Visão geral</Button>
+          </Link>
         </div>
-        <Link className="mgh-link" href="/app">
-          Visão geral
-        </Link>
-      </header>
-      <main id="mgh-conteudo" className="mgh-main" tabIndex={-1}>
+      </CardHeader>
+      <CardContent className="space-y-6">
         <CollaboratorForms
           role={isMentorOwner ? "MENTOR_OWNER" : "OWNER"}
           collaborators={collaborators}
         />
-      </main>
-    </div>
+      </CardContent>
+    </Card>
   );
 }

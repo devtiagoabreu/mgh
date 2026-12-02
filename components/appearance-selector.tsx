@@ -1,6 +1,9 @@
 "use client";
 
 import { setAppearanceAction } from "@/app/actions/appearance";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { RadioGroupItem } from "@/components/ui/radio-group";
 import {
   applyAppearanceAttributes,
   type AppearanceChoice,
@@ -56,42 +59,39 @@ export function AppearanceSelector({
   }
 
   return (
-    <section className="mgh-card" aria-labelledby="mgh-profile-appearance-title">
-      <div className="mgh-card__header">
-        <h2 id="mgh-profile-appearance-title" className="mgh-heading-2">
-          Aparência
-        </h2>
-      </div>
-      <p className="mgh-copy mgh-copy--muted">
-        A escolha é aplicada imediatamente e salva quando você confirma.
-      </p>
-      <form action={setAppearanceAction}>
-        <fieldset className="mgh-fieldset">
-          <legend className="mgh-legend">Tema</legend>
-          <div className="mgh-choice-list mgh-appearance-options">
-            {OPTIONS.map((option) => (
-              <label key={option.value} className="mgh-choice">
-                <input
-                  className="mgh-choice__input"
-                  type="radio"
-                  name="appearance"
-                  value={option.value}
-                  defaultChecked={(preference ?? "SYSTEM") === option.value}
-                  onChange={() => choose(option.value)}
-                />
-                <span className="mgh-choice__text">
-                  {option.label} — {option.help}
-                </span>
-              </label>
-            ))}
+    <Card>
+      <CardHeader>
+        <CardTitle>Aparência</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="text-sm text-text-muted mb-4">
+          A escolha é aplicada imediatamente e salva quando você confirma.
+        </p>
+        <form action={setAppearanceAction}>
+          <fieldset className="border-none p-0 mb-4">
+            <legend className="font-medium text-text">Tema</legend>
+            <div className="space-y-2">
+              {OPTIONS.map((option) => (
+                <label key={option.value} className="flex items-center gap-2 cursor-pointer select-none p-2 rounded-card hover:bg-surface-sunken transition-colors">
+                  <RadioGroupItem
+                    value={option.value}
+                    defaultChecked={
+                      (preference ?? "SYSTEM") === option.value
+                    }
+                    onChange={() => choose(option.value)}
+                  />
+                  <span className="text-sm text-text">
+                    {option.label} — {option.help}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="flex justify-end">
+            <Button type="submit">Salvar aparência</Button>
           </div>
-        </fieldset>
-        <div className="mgh-actions">
-          <button type="submit" className="mgh-button">
-            Salvar aparência
-          </button>
-        </div>
-      </form>
-    </section>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

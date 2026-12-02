@@ -1,6 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { loginAction } from "@/app/actions/auth";
 import { INITIAL_LOGIN_STATE } from "@/lib/auth/login-state";
 
@@ -12,53 +16,47 @@ export function LoginForm() {
   );
 
   return (
-    <section className="mgh-card" aria-labelledby="mgh-login-title">
-      <h2 id="mgh-login-title" className="mgh-heading-2">
-        Entrar
-      </h2>
-      <p className="mgh-copy mgh-copy--muted">
-        O instrumento fica disponível somente após o acesso.
-      </p>
-      <form action={formAction} className="mgh-login-form">
-        <div className="mgh-field">
-          <label className="mgh-label" htmlFor="mgh-login-email">
-            E-mail
-          </label>
-          <input
-            id="mgh-login-email"
-            name="email"
-            type="email"
-            className="mgh-input"
-            autoComplete="email"
-            maxLength={254}
-            required
-          />
-        </div>
-        <div className="mgh-field">
-          <label className="mgh-label" htmlFor="mgh-login-password">
-            Senha
-          </label>
-          <input
-            id="mgh-login-password"
-            name="password"
-            type="password"
-            className="mgh-input"
-            autoComplete="current-password"
-            maxLength={128}
-            required
-          />
-        </div>
-        {state.error ? (
-          <p className="mgh-field-error" role="alert">
-            {state.error}
-          </p>
-        ) : null}
-        <div className="mgh-actions">
-          <button type="submit" className="mgh-button" disabled={pending}>
+    <Card>
+      <CardHeader>
+        <CardTitle id="mgh-login-title">Entrar</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="text-sm text-text-muted mb-4">
+          O instrumento fica disponível somente após o acesso.
+        </p>
+        <form action={formAction} className="space-y-4">
+          <div className="space-y-1">
+            <Label htmlFor="mgh-login-email">E-mail</Label>
+            <Input
+              id="mgh-login-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              maxLength={254}
+              required
+            />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="mgh-login-password">Senha</Label>
+            <Input
+              id="mgh-login-password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              maxLength={128}
+              required
+            />
+          </div>
+          {state.error ? (
+            <p className="text-sm text-destructive-fg" role="alert">
+              {state.error}
+            </p>
+          ) : null}
+          <Button type="submit" disabled={pending} className="w-full">
             {pending ? "Entrando…" : "Entrar"}
-          </button>
-        </div>
-      </form>
-    </section>
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

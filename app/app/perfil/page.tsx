@@ -7,6 +7,8 @@ import { findUserAppearancePreference } from "@/lib/db/repositories";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = {
   title: "Perfil — MGH — Fase A",
@@ -23,29 +25,31 @@ export default async function ProfilePage() {
     ?.appearancePreference;
 
   return (
-    <div className="mgh-shell">
-      <header className="mgh-header">
-        <div className="mgh-header__brand">
-          <p className="mgh-kicker">MGH — Pilot Core</p>
-          <h1 className="mgh-heading-1">Perfil</h1>
-        </div>
-        <div className="mgh-actions">
-          <Link href="/app/mgh" className="mgh-button mgh-button--secondary">
-            Voltar ao instrumento
-          </Link>
-          <div className="mgh-header__session">
-            <span className="mgh-kicker">{email}</span>
-            <form action={logoutAction}>
-              <button type="submit" className="mgh-button mgh-button--ghost">
-                Encerrar sessão
-              </button>
-            </form>
+    <Card className="mgh-shell">
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="mgh-kicker">MGH — Pilot Core</p>
+            <CardTitle className="mgh-heading-1">Perfil</CardTitle>
+          </div>
+          <div className="mgh-actions">
+            <Link href="/app/mgh" className="mgh-link">
+              <Button variant="ghost" size="sm">Voltar ao instrumento</Button>
+            </Link>
           </div>
         </div>
-      </header>
-      <main id="mgh-conteudo" className="mgh-main" tabIndex={-1}>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="mgh-header__session">
+          <span className="mgh-kicker">{email}</span>
+          <form action={logoutAction}>
+            <Button type="submit" variant="ghost">
+              Encerrar sessão
+            </Button>
+          </form>
+        </div>
         <AppearanceSelector preference={parseStoredPreference(stored)} />
-      </main>
-    </div>
+      </CardContent>
+    </Card>
   );
 }
